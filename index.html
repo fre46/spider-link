@@ -13,29 +13,40 @@
 <body>
 <canvas id="c"></canvas>
 <script>
-const c = document.getElementById('c'), ctx = c.getContext('2d');
-let w = c.width = innerWidth, h = c.height = innerHeight;
-addEventListener('resize', () => {
-  w = c.width = innerWidth;
-  h = c.height = innerHeight;
-  initRain();
-});
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let w = c.width = window.innerWidth;
+let h = c.height = window.innerHeight;
 
 const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&';
-const randChar = () => chars[Math.floor(Math.random() * chars.length)];
+function randChar() {
+  return chars[Math.floor(Math.random() * chars.length)];
+}
 
-let fontSize = 14, cols = 0, drops = [];
+const fontSize = 14;
+let cols = 0;
+let drops = [];
+
 function initRain() {
   cols = Math.max(10, Math.floor(w / fontSize));
-  drops = Array.from({ length: cols }, () => Math.random() * -30);
+  drops = [];
+  for (let i = 0; i < cols; i++) {
+    drops.push(Math.random() * -25);
+  }
 }
 initRain();
 
-const target = { x: w / 2, y: h * 0.34 };
+window.addEventListener('resize', function() {
+  w = c.width = window.innerWidth;
+  h = c.height = window.innerHeight;
+  initRain();
+});
+
+const target = { x: w * 0.5, y: h * 0.34 };
 const spider = {
-  x: w / 2,
+  x: w * 0.5,
   y: h * 0.62,
-  angle: -Math.PI / 2,
+  angle: -Math.PI * 0.5,
   active: true,
   escaping: false,
   elapsed: 0,
@@ -43,41 +54,54 @@ const spider = {
 };
 const runDuration = 5.6;
 
-// Мультяшні 8 лапок: плавний вигин та жвава хода
 const legSpecs = [
-  { side: -1, angle: -1.08, reach: 76, len1: 42, len2: 48 },
-  { side: -1, angle: -0.46, reach: 94, len1: 48, len2: 56 },
-  { side: -1, angle:  0.20, reach: 90, len1: 46, len2: 54 },
-  { side: -1, angle:  0.86, reach: 74, len1: 40, len2: 46 },
-  { side:  1, angle: -1.08, reach: 76, len1: 42, len2: 48 },
-  { side:  1, angle: -0.46, reach: 94, len1: 48, len2: 56 },
-  { side:  1, angle:  0.20, reach: 90, len1: 46, len2: 54 },
-  { side:  1, angle:  0.86, reach: 74, len1: 40, len2: 46 }
+  { side: -1, angle: -1.08, reach: 74, len1: 40, len2: 46 },
+  { side: -1, angle: -0.46, reach: 92, len1: 46, len2: 54 },
+  { side: -1, angle:  0.20, reach: 88, len1: 44, len2: 52 },
+  { side: -1, angle:  0.86, reach: 72, len1: 38, len2: 44 },
+  { side:  1, angle: -1.08, reach: 74, len1: 40, len2: 46 },
+  { side:  1, angle: -0.46, reach: 92, len1: 46, len2: 54 },
+  { side:  1, angle:  0.20, reach: 88, len1: 44, len2: 52 },
+  { side:  1, angle:  0.86, reach: 72, len1: 38, len2: 44 }
 ];
 
-const legs = legSpecs.map(s => {
+const legs = legSpecs.map(function(s) {
   const a = spider.angle + s.angle;
   const fx = spider.x + Math.cos(a) * s.reach;
   const fy = spider.y + Math.sin(a) * s.reach;
-  return { ...s, fx, fy, sx: fx, sy: fy, tx: fx, ty: fy, step: 1 };
+  return {
+    side: s.side,
+    angle: s.angle,
+    reach: s.reach,
+    len1: s.len1,
+    len2: s.len2,
+    fx: fx,
+    fy: fy,
+    sx: fx,
+    sy: fy,
+    tx: fx,
+    ty: fy,
+    step: 1
+  };
 });
 
 function setTarget(e) {
-  const p = e.touches ? e.touches[0] : e;
-  if (!p || !spider.active) return;
+  if (!spider.active) return;
+  const p = e.touches && e.touches[0] ? e.touches[0] : e;
+  if (!p) return;
   target.x = p.clientX;
   target.y = p.clientY;
 }
 
-addEventListener('mousemove', setTarget);
-addEventListener('touchstart', setTarget, { passive: true });
-addEventListener('touchmove', setTarget, { passive: true });
+window.addEventListener('mousemove', setTarget);
+window.addEventListener('touchstart', setTarget, { passive: true });
+window.addEventListener('touchmove', setTarget, { passive: true });
 
-function drawCharLine(x1, y1, x2, y2, stepPx, color, size, weight = 'bold') {
+function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
   const dist = Math.hypot(x2 - x1, y2 - y1);
   const steps = Math.max(1, Math.floor(dist / stepPx));
   ctx.fillStyle = color;
-  ctx.font = `${weight} ${size}px monospace`;
+  ctx.font = 'bold ' + size + 'px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let i = 0; i <= steps; i++) {
@@ -86,14 +110,14 @@ function drawCharLine(x1, y1, x2, y2, stepPx, color, size, weight = 'bold') {
   }
 }
 
-function drawCharCurve(pts, stepPx, color, size, weight = 'bold') {
+function drawCharCurve(pts, stepPx, color, size) {
   ctx.fillStyle = color;
-  ctx.font = `${weight} ${size}px monospace`;
+  ctx.font = 'bold ' + size + 'px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let i = 0; i < pts.length - 1; i++) {
-    const [x1, y1] = pts[i];
-    const [x2, y2] = pts[i + 1];
+    const x1 = pts[i][0], y1 = pts[i][1];
+    const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const steps = Math.max(1, Math.floor(dist / stepPx));
     for (let s = 0; s <= steps; s++) {
@@ -112,13 +136,20 @@ function drawCartoonSymbolSpider() {
   const abdX = cx - Math.cos(spider.angle) * 19;
   const abdY = cy - Math.sin(spider.angle) * 19;
 
-  legs.forEach((leg, i) => {
+  for (let i = 0; i < legs.length; i++) {
+    const leg = legs[i];
     const idealA = spider.angle + leg.angle;
     const ix = headX + Math.cos(idealA) * leg.reach;
     const iy = headY + Math.sin(idealA) * leg.reach;
 
     if (leg.step >= 1 && Math.hypot(ix - leg.fx, iy - leg.fy) > 28) {
-      const busy = legs.some((o, j) => j !== i && (j % 2 === i % 2) && o.step < 1);
+      let busy = false;
+      for (let j = 0; j < legs.length; j++) {
+        if (j !== i && (j % 2 === i % 2) && legs[j].step < 1) {
+          busy = true;
+          break;
+        }
+      }
       if (!busy) {
         leg.sx = leg.fx;
         leg.sy = leg.fy;
@@ -141,217 +172,28 @@ function drawCartoonSymbolSpider() {
 
     drawCharLine(headX, headY, kx, ky, 8.5, '#e2ffea', 12);
     drawCharLine(kx, ky, leg.fx, leg.fy, 8.5, '#7cf2a6', 11);
-  });
+  }
 
-  // Мультяшне пухке черевце з цифр і букв
-  const abdPoints = [];
-  const rows = 5;
-  for (let r = -rows; r <= rows; r++) {
-    const u = r / rows;
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let r = -5; r <= 5; r++) {
+    const u = r / 5;
     const halfWidth = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-    const stepX = 6;
-    for (let x = -halfWidth; x <= halfWidth + 0.1; x += stepX) {
+    for (let x = -halfWidth; x <= halfWidth + 0.1; x += 6) {
       const localX = -u * 15;
       const localY = x;
       const rx = localX * Math.cos(spider.angle) - localY * Math.sin(spider.angle);
       const ry = localX * Math.sin(spider.angle) + localY * Math.cos(spider.angle);
-      abdPoints.push([abdX + rx, abdY + ry]);
+      ctx.fillStyle = Math.random() > 0.35 ? '#9effbc' : '#d8ffe6';
+      ctx.fillText(randChar(), abdX + rx, abdY + ry);
     }
   }
-  ctx.font = 'bold 13px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const [px, py] of abdPoints) {
-    ctx.fillStyle = Math.random() > 0.35 ? '#9effbc' : '#d8ffe6';
-    ctx.fillText(randChar(), px, py);
-  }
 
-  // Голова з символів
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 14px monospace';
   ctx.fillText(randChar(), headX, headY);
 
-  // Великі виразні очі-символи як у мультфільмі
-  const perpX = -Math.sin(spider.angle) * 6;
-  const perpY = Math.cos(spider.angle) * 6;
-  const eyeX = headX + Math.cos(spider.angle) * 7;
-  const eyeY =
-cd ~/spider-project
-cat << 'EOF' > index.html
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>вас заметили</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #040507; overflow: hidden; touch-action: none; font-family: monospace; }
-    canvas { display: block; width: 100vw; height: 100vh; }
-  </style>
-</head>
-<body>
-<canvas id="c"></canvas>
-<script>
-const c = document.getElementById('c'), ctx = c.getContext('2d');
-let w = c.width = innerWidth, h = c.height = innerHeight;
-addEventListener('resize', () => {
-  w = c.width = innerWidth;
-  h = c.height = innerHeight;
-  initRain();
-});
-
-const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&';
-const randChar = () => chars[Math.floor(Math.random() * chars.length)];
-
-let fontSize = 14, cols = 0, drops = [];
-function initRain() {
-  cols = Math.max(10, Math.floor(w / fontSize));
-  drops = Array.from({ length: cols }, () => Math.random() * -30);
-}
-initRain();
-
-const target = { x: w / 2, y: h * 0.34 };
-const spider = {
-  x: w / 2,
-  y: h * 0.62,
-  angle: -Math.PI / 2,
-  active: true,
-  escaping: false,
-  elapsed: 0,
-  walkPhase: 0
-};
-const runDuration = 5.6;
-
-// Мультяшні 8 лапок: плавний вигин та жвава хода
-const legSpecs = [
-  { side: -1, angle: -1.08, reach: 76, len1: 42, len2: 48 },
-  { side: -1, angle: -0.46, reach: 94, len1: 48, len2: 56 },
-  { side: -1, angle:  0.20, reach: 90, len1: 46, len2: 54 },
-  { side: -1, angle:  0.86, reach: 74, len1: 40, len2: 46 },
-  { side:  1, angle: -1.08, reach: 76, len1: 42, len2: 48 },
-  { side:  1, angle: -0.46, reach: 94, len1: 48, len2: 56 },
-  { side:  1, angle:  0.20, reach: 90, len1: 46, len2: 54 },
-  { side:  1, angle:  0.86, reach: 74, len1: 40, len2: 46 }
-];
-
-const legs = legSpecs.map(s => {
-  const a = spider.angle + s.angle;
-  const fx = spider.x + Math.cos(a) * s.reach;
-  const fy = spider.y + Math.sin(a) * s.reach;
-  return { ...s, fx, fy, sx: fx, sy: fy, tx: fx, ty: fy, step: 1 };
-});
-
-function setTarget(e) {
-  const p = e.touches ? e.touches[0] : e;
-  if (!p || !spider.active) return;
-  target.x = p.clientX;
-  target.y = p.clientY;
-}
-
-addEventListener('mousemove', setTarget);
-addEventListener('touchstart', setTarget, { passive: true });
-addEventListener('touchmove', setTarget, { passive: true });
-
-function drawCharLine(x1, y1, x2, y2, stepPx, color, size, weight = 'bold') {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(1, Math.floor(dist / stepPx));
-  ctx.fillStyle = color;
-  ctx.font = `${weight} ${size}px monospace`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-  }
-}
-
-function drawCharCurve(pts, stepPx, color, size, weight = 'bold') {
-  ctx.fillStyle = color;
-  ctx.font = `${weight} ${size}px monospace`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x1, y1] = pts[i];
-    const [x2, y2] = pts[i + 1];
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const steps = Math.max(1, Math.floor(dist / stepPx));
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-    }
-  }
-}
-
-function drawCartoonSymbolSpider() {
-  const bounce = Math.abs(Math.sin(spider.walkPhase * 2)) * 3.5;
-  const cx = spider.x;
-  const cy = spider.y - bounce;
-  const headX = cx + Math.cos(spider.angle) * 14;
-  const headY = cy + Math.sin(spider.angle) * 14;
-  const abdX = cx - Math.cos(spider.angle) * 19;
-  const abdY = cy - Math.sin(spider.angle) * 19;
-
-  legs.forEach((leg, i) => {
-    const idealA = spider.angle + leg.angle;
-    const ix = headX + Math.cos(idealA) * leg.reach;
-    const iy = headY + Math.sin(idealA) * leg.reach;
-
-    if (leg.step >= 1 && Math.hypot(ix - leg.fx, iy - leg.fy) > 28) {
-      const busy = legs.some((o, j) => j !== i && (j % 2 === i % 2) && o.step < 1);
-      if (!busy) {
-        leg.sx = leg.fx;
-        leg.sy = leg.fy;
-        leg.tx = ix + Math.cos(spider.angle) * 13;
-        leg.ty = iy + Math.sin(spider.angle) * 13;
-        leg.step = 0;
-      }
-    }
-
-    if (leg.step < 1) {
-      leg.step = Math.min(1, leg.step + 0.2);
-      const t = leg.step * leg.step * (3 - 2 * leg.step);
-      leg.fx = leg.sx + (leg.tx - leg.sx) * t;
-      leg.fy = leg.sy + (leg.ty - leg.sy) * t - Math.sin(t * Math.PI) * 14;
-    }
-
-    const bendA = idealA + leg.side * 0.62;
-    const kx = headX + Math.cos(bendA) * leg.len1;
-    const ky = headY + Math.sin(bendA) * leg.len1 - 11;
-
-    drawCharLine(headX, headY, kx, ky, 8.5, '#e2ffea', 12);
-    drawCharLine(kx, ky, leg.fx, leg.fy, 8.5, '#7cf2a6', 11);
-  });
-
-  // Мультяшне пухке черевце з цифр і букв
-  const abdPoints = [];
-  const rows = 5;
-  for (let r = -rows; r <= rows; r++) {
-    const u = r / rows;
-    const halfWidth = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-    const stepX = 6;
-    for (let x = -halfWidth; x <= halfWidth + 0.1; x += stepX) {
-      const localX = -u * 15;
-      const localY = x;
-      const rx = localX * Math.cos(spider.angle) - localY * Math.sin(spider.angle);
-      const ry = localX * Math.sin(spider.angle) + localY * Math.cos(spider.angle);
-      abdPoints.push([abdX + rx, abdY + ry]);
-    }
-  }
-  ctx.font = 'bold 13px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const [px, py] of abdPoints) {
-    ctx.fillStyle = Math.random() > 0.35 ? '#9effbc' : '#d8ffe6';
-    ctx.fillText(randChar(), px, py);
-  }
-
-  // Голова з символів
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 14px monospace';
-  ctx.fillText(randChar(), headX, headY);
-
-  // Великі виразні очі-символи як у мультфільмі
   const perpX = -Math.sin(spider.angle) * 6;
   const perpY = Math.cos(spider.angle) * 6;
   const eyeX = headX + Math.cos(spider.angle) * 7;
@@ -362,35 +204,28 @@ function drawCartoonSymbolSpider() {
   ctx.fillText(randChar(), eyeX - perpX, eyeY - perpY);
 }
 
-// Детальна Смерть із косою суто із цифр і букв
 function drawDetailedSymbolDeath() {
-  const cx = w / 2;
+  const cx = w * 0.5;
   const cy = h * 0.38;
 
   ctx.save();
 
-  // Древко коси з символів
   drawCharLine(cx + 52, cy + 92, cx + 68, cy - 92, 9.5, '#b8c0d4', 12);
-
-  // Подвійне вигнуте лезо коси з символів (обух + ріжучий край)
-  const bladeOuter = [
+  drawCharCurve([
     [cx + 68, cy - 92],
     [cx + 42, cy - 112],
     [cx + 2,  cy - 116],
     [cx - 46, cy - 98],
     [cx - 94, cy - 62]
-  ];
-  const bladeInner = [
+  ], 8.5, '#f2f6ff', 13);
+  drawCharCurve([
     [cx + 64, cy - 84],
     [cx + 38, cy - 101],
     [cx + 0,  cy - 104],
     [cx - 42, cy - 87],
     [cx - 84, cy - 55]
-  ];
-  drawCharCurve(bladeOuter, 8.5, '#f2f6ff', 13);
-  drawCharCurve(bladeInner, 9.5, '#9aa4ba', 11);
+  ], 9.5, '#9aa4ba', 11);
 
-  // Балахон і складки плаща з цифр та букв
   const cloakRows = 16;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -398,8 +233,7 @@ function drawDetailedSymbolDeath() {
     const t = i / cloakRows;
     const y = (cy - 56) + t * 144;
     const halfW = 15 + Math.pow(t, 0.72) * 38;
-    const stepX = 8.5;
-    for (let x = -halfW; x <= halfW + 0.1; x += stepX) {
+    for (let x = -halfW; x <= halfW + 0.1; x += 8.5) {
       const normX = halfW > 0 ? x / halfW : 0;
       const isHood = t < 0.34;
       const isRim = Math.abs(normX) > 0.84 || i === 0 || i === cloakRows;
@@ -419,7 +253,6 @@ function drawDetailedSymbolDeath() {
     }
   }
 
-  // Череп у капюшоні: вилиці, очниці, перенісся та зуби з символів
   const skullY = cy - 18;
   for (let dy = -16; dy <= 17; dy += 6.5) {
     const u = dy / 17;
@@ -445,9 +278,8 @@ function drawDetailedSymbolDeath() {
     }
   }
 
-  // Жирний напис "вас заметили"
   const titleSize = Math.max(28, Math.min(48, Math.floor(w * 0.085)));
-  ctx.font = `900 ${titleSize}px system-ui, -apple-system, sans-serif`;
+  ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
@@ -466,8 +298,7 @@ function loop(now) {
   ctx.fillStyle = '#040507';
   ctx.fillRect(0, 0, w, h);
 
-  // Дощ із цифр і букв на фоні
-  ctx.font = `${fontSize}px monospace`;
+  ctx.font = fontSize + 'px monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   for (let i = 0; i < cols; i++) {
@@ -486,7 +317,7 @@ function loop(now) {
     }
 
     if (spider.escaping) {
-      spider.angle = Math.PI / 2;
+      spider.angle = Math.PI * 0.5;
       spider.y += 16;
       spider.walkPhase += 0.45;
       drawCartoonSymbolSpider();
