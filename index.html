@@ -7,8 +7,8 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #070405;
-      color: #f2f4f8;
+      background: #080304;
+      color: #f8fafc;
       overflow: hidden;
       font-family: monospace;
     }
@@ -26,13 +26,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      z-index: 5;
+      z-index: 6;
       pointer-events: none;
     }
     .badge {
-      background: rgba(18, 8, 10, 0.85);
-      border: 1px solid rgba(255, 70, 70, 0.45);
-      color: #ff9e9e;
+      background: rgba(24, 6, 8, 0.9);
+      border: 1px solid rgba(255, 75, 75, 0.55);
+      color: #ffb4b4;
       padding: 6px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -40,8 +40,8 @@
     }
     .exit-link {
       pointer-events: auto;
-      background: rgba(20, 24, 32, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(18, 22, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
       text-decoration: none;
       padding: 6px 12px;
@@ -49,28 +49,24 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .exit-link:hover {
-      border-color: #ff5c5c;
-      color: #ffd0d0;
-    }
-
     .tiles-box {
       position: fixed;
       left: 12px;
-      top: 54px;
-      background: rgba(12, 10, 14, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      top: 52px;
+      background: rgba(14, 8, 10, 0.88);
+      border: 1px solid rgba(255, 80, 80, 0.28);
       border-radius: 8px;
       padding: 8px;
-      z-index: 5;
-      width: 176px;
+      z-index: 6;
+      width: 168px;
     }
     .tiles-title {
       font-size: 11px;
-      color: #cbd5e1;
+      color: #fca5a5;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      font-weight: 700;
     }
     .tiles-grid {
       display: grid;
@@ -78,32 +74,30 @@
       gap: 5px;
     }
     .tile {
-      height: 30px;
+      height: 28px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.05);
       color: #ffffff;
       font-family: monospace;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       border-radius: 4px;
       cursor: pointer;
     }
     .tile.wrong {
-      background: rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.5);
       border-color: #ff5c5c;
     }
-
     .code-panel {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: 12px;
-      max-height: 34vh;
-      background: rgba(8, 11, 18, 0.9);
+      background: rgba(8, 10, 16, 0.92);
       border: 1px solid rgba(110, 255, 155, 0.35);
       border-radius: 10px;
       padding: 10px 12px;
-      z-index: 6;
+      z-index: 7;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -121,12 +115,13 @@
     .code-log {
       font-size: 11px;
       line-height: 1.35;
-      color: #b7f5ca;
+      color: #cbd5e1;
+      max-height: 105px;
       overflow-y: auto;
-      max-height: 92px;
     }
     .code-log .err { color: #ff6b6b; }
-    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
+    .code-log .warn { color: #fbbf24; }
+    .code-log .ok { color: #6ef7a0; font-weight: 700; }
     .code-input-row {
       display: flex;
       gap: 8px;
@@ -142,9 +137,6 @@
       font-family: monospace;
       font-size: 13px;
       outline: none;
-    }
-    .code-input:focus {
-      border-color: #7cf2a6;
     }
     .code-btn {
       background: rgba(110, 255, 155, 0.18);
@@ -170,7 +162,7 @@
   <div class="tiles-box">
     <div class="tiles-title">
       <span>ПЛИТКИ</span>
-      <span>3 хибні = павук</span>
+      <span>3 = УДАР</span>
     </div>
     <div class="tiles-grid" id="tilesGrid"></div>
   </div>
@@ -178,7 +170,7 @@
   <div class="code-panel">
     <div class="code-header">
       <span>[CONSOLE // t.me/GrapeVzlom]</span>
-      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
+      <span id="phaseTag">ФАЗА: 1/2 ПАВУК</span>
     </div>
     <div class="code-log" id="codeLog"></div>
     <form class="code-input-row" id="codeForm">
@@ -186,7 +178,7 @@
         type="text"
         class="code-input"
         id="codeInput"
-        placeholder="Введіть код..."
+        placeholder="Введіть ключ..."
         autocomplete="off"
       >
       <button type="submit" class="code-btn">ENTER</button>
@@ -217,56 +209,50 @@
     }
     initRain();
 
-    window.addEventListener('resize', () => {
-      w = c.width = window.innerWidth;
-      h = c.height = window.innerHeight;
-      initRain();
-      buildCracks();
-    });
+    // Англійські символи, які павук змітає в усі сторони на старті
+    const engWord = 'ACCESS DENIED // SYSTEM BREACHED // NO ESCAPE // TRACE LOCKED // WATCHING YOU';
+    let sweptChars = [];
 
-    let mode = 'death';
-    let wrongCount = 0;
-    let modeTimer = 0;
-    let shakePower = 0;
-
-    const statusBadge = document.getElementById('statusBadge');
-    const modeTag = document.getElementById('modeTag');
-    const codeLog = document.getElementById('codeLog');
-    const codeForm = document.getElementById('codeForm');
-    const codeInput = document.getElementById('codeInput');
-    const tilesGrid = document.getElementById('tilesGrid');
-
-    function addLog(text, type = '') {
-      const div = document.createElement('div');
-      if (type) div.className = type;
-      div.textContent = text;
-      codeLog.appendChild(div);
-      while (codeLog.children.length > 7) {
-        codeLog.removeChild(codeLog.firstChild);
+    function initSweptText() {
+      sweptChars = [];
+      const startY = h * 0.25;
+      const spacing = 11;
+      const totalW = engWord.length * spacing;
+      const startX = (w - totalW) * 0.5;
+      for (let i = 0; i < engWord.length; i++) {
+        const ch = engWord[i];
+        if (ch === ' ') continue;
+        sweptChars.push({
+          ch: ch,
+          x: startX + i * spacing,
+          y: startY + Math.sin(i * 0.4) * 10,
+          vx: 0,
+          vy: 0,
+          rot: 0,
+          vRot: 0,
+          swept: false
+        });
       }
-      codeLog.scrollTop = codeLog.scrollHeight;
     }
+    initSweptText();
 
-    addLog('Booting system trace... t.me/GrapeVzlom');
-    addLog('Boot error: 0x03527737', 'err');
-    addLog('Memory section at address 0x0424* is monitored.', 'err');
-    addLog('ВАС ЗАМЕТИЛИ', 'ok');
-
+    // Тріщини "розбитого скла"
     let cracks = [];
+    let glassBroken = false;
     function buildCracks() {
       cracks = [];
       const ox = w * 0.5;
-      const oy = h * 0.42;
-      const rays = 18;
+      const oy = h * 0.38;
+      const rays = 20;
       for (let i = 0; i < rays; i++) {
         const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
         const pts = [{ x: ox, y: oy }];
         let curX = ox, curY = oy, ang = baseAngle;
-        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
+        const maxLen = Math.max(w, h) * (0.38 + Math.random() * 0.35);
         let dist = 0;
         while (dist < maxLen) {
-          const seg = 18 + Math.random() * 24;
-          ang += (Math.random() - 0.5) * 0.35;
+          const seg = 16 + Math.random() * 22;
+          ang += (Math.random() - 0.5) * 0.36;
           curX += Math.cos(ang) * seg;
           curY += Math.sin(ang) * seg;
           pts.push({ x: curX, y: curY });
@@ -277,36 +263,72 @@
     }
     buildCracks();
 
-    function triggerWrongAttempt(sourceLabel) {
-      if (mode === 'spider_smash') return;
+    window.addEventListener('resize', () => {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      initRain();
+      buildCracks();
+    });
+
+    // 'intro_spider' (перший павук змітає англійський текст) -> 'death_stage' (Смерть + ВАС ЗАМЕТИЛИ + око)
+    let stage = 'intro_spider';
+    let stageElapsed = 0;
+    let wrongCount = 0;
+    let shakePower = 0;
+
+    // Прихований ключ (ніде не показується на екрані)
+    const SECRET_KEY = 'VZLOM-7741';
+
+    const statusBadge = document.getElementById('statusBadge');
+    const phaseTag = document.getElementById('phaseTag');
+    const codeLog = document.getElementById('codeLog');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const tilesGrid = document.getElementById('tilesGrid');
+
+    function addLog(text, type = '') {
+      const div = document.createElement('div');
+      if (type) div.className = type;
+      div.textContent = text;
+      codeLog.appendChild(div);
+      while (codeLog.children.length > 8) {
+        codeLog.removeChild(codeLog.firstChild);
+      }
+      codeLog.scrollTop = codeLog.scrollHeight;
+    }
+
+    // Опис для людей, що буде при невірному ключі (без розкриття самого ключа)
+    addLog('t.me/GrapeVzlom — введіть ключ доступу.', 'warn');
+    addLog('УВАГА: невірний ключ рахується як помилка (1/3, 2/3, 3/3).', 'err');
+    addLog('При 3 помилках: пишний павук розбиває скло тріщинами, здіймає глітч і фіксує сеанс!', 'err');
+
+    function triggerWrong(source) {
       wrongCount++;
       statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
+      addLog('[' + source + '] НЕВІРНИЙ КЛЮЧ! Помилок: ' + wrongCount + '/3', 'err');
 
       if (wrongCount >= 3) {
-        mode = 'spider_smash';
-        modeTimer = 0;
-        shakePower = 18;
-        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
-        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
+        glassBroken = true;
+        shakePower = 22;
+        stage = 'spider_burst';
+        stageElapsed = 0;
+        phaseTag.textContent = 'ФАЗА: СКЛО РОЗБИТО';
+        addLog('КРИТИЧНО (3/3): скло тріснуло, пишний павук атакує, активується режим СМЕРТІ!', 'err');
+      } else {
+        shakePower = 6;
+        addLog('Залишилось спроб до удару: ' + (3 - wrongCount), 'warn');
       }
     }
 
-    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
-    tileLabels.forEach((lbl) => {
+    const tileCodes = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'];
+    tileCodes.forEach((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tile';
-      btn.textContent = lbl;
+      btn.textContent = t;
       btn.addEventListener('click', () => {
-        if (lbl === 'OK') {
-          wrongCount = Math.max(0, wrongCount - 1);
-          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
-        } else {
-          btn.classList.add('wrong');
-          triggerWrongAttempt('ПЛИТКА ' + lbl);
-        }
+        btn.classList.add('wrong');
+        triggerWrong('ПЛИТКА ' + t);
       });
       tilesGrid.appendChild(btn);
     });
@@ -315,19 +337,16 @@
       e.preventDefault();
       const val = codeInput.value.trim();
       codeInput.value = '';
-      if (!val) {
-        triggerWrongAttempt('ENTER');
-        return;
-      }
-      if (val === '9941-X9') {
+      if (val === SECRET_KEY) {
         wrongCount = 0;
-        mode = 'death';
+        glassBroken = false;
         shakePower = 0;
-        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
+        stage = 'death_stage';
         statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
-        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
+        phaseTag.textContent = 'ФАЗА: СМЕРТЬ';
+        addLog('[OK] Ключ прийнято.', 'ok');
       } else {
-        triggerWrongAttempt('КОД "' + val + '"');
+        triggerWrong(val ? 'КЛЮЧ "' + val + '"' : 'ПОРОЖНІЙ ВВІД');
       }
     });
 
@@ -361,1024 +380,166 @@
       }
     }
 
-    function drawSideEye(ex, ey, timeSec) {
-      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
-      ctx.save();
-      ctx.translate(ex, ey);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-24, 0);
-      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
-      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
-      ctx.stroke();
-
-      if (blink > 0.4) {
-        const px = Math.cos(timeSec * 1.7) * 5;
-        const py = Math.sin(timeSec * 1.3) * 2.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#070405';
-        ctx.beginPath();
-        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawDeathScene(timeSec) {
-      const cx = w * 0.5;
-      const cy = h * 0.34;
-
-      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
-
-      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
-
-      drawCharCurve([
-        [cx + 62, cy - 86],
-        [cx + 36, cy - 106],
-        [cx - 2,  cy - 110],
-        [cx - 48, cy - 92],
-        [cx - 90, cy - 56]
-      ], 8, '#ffffff', 13);
-
-      const rows = 15;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= rows; i++) {
-        const t = i / rows;
-        const y = (cy - 52) + t * 130;
-        const halfW = 15 + Math.pow(t, 0.72) * 35;
-        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
-          const normX = halfW > 0 ? x / halfW : 0;
-          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
-          ctx.fillText(randChar(), cx + x, y);
-        }
-      }
-
-      const skullY = cy - 16;
-      for (let dy = -14; dy <= 15; dy += 6.5) {
-        const u = dy / 15;
-        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
-          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
-          ctx.fillText(randChar(), cx + dx, skullY + dy);
-        }
-      }
-
-      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
-      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
-      ctx.shadowBlur = 12;
-      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
-cd ~/spider-project
-cat << 'EOF' > index.html
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>ВАС ЗАМЕТИЛИ — t.me/GrapeVzlom</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #070405;
-      color: #f2f4f8;
-      overflow: hidden;
-      font-family: monospace;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    .hud-top {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      z-index: 5;
-      pointer-events: none;
-    }
-    .badge {
-      background: rgba(18, 8, 10, 0.85);
-      border: 1px solid rgba(255, 70, 70, 0.45);
-      color: #ff9e9e;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .exit-link {
-      pointer-events: auto;
-      background: rgba(20, 24, 32, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .exit-link:hover {
-      border-color: #ff5c5c;
-      color: #ffd0d0;
-    }
-
-    .tiles-box {
-      position: fixed;
-      left: 12px;
-      top: 54px;
-      background: rgba(12, 10, 14, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 8px;
-      z-index: 5;
-      width: 176px;
-    }
-    .tiles-title {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-    .tile {
-      height: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 12px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .tile.wrong {
-      background: rgba(220, 38, 38, 0.45);
-      border-color: #ff5c5c;
-    }
-
-    .code-panel {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      max-height: 34vh;
-      background: rgba(8, 11, 18, 0.9);
-      border: 1px solid rgba(110, 255, 155, 0.35);
-      border-radius: 10px;
-      padding: 10px 12px;
-      z-index: 6;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .code-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #7cf2a6;
-      border-bottom: 1px solid rgba(110, 255, 155, 0.18);
-      padding-bottom: 5px;
-    }
-    .code-log {
-      font-size: 11px;
-      line-height: 1.35;
-      color: #b7f5ca;
-      overflow-y: auto;
-      max-height: 92px;
-    }
-    .code-log .err { color: #ff6b6b; }
-    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
-    .code-input-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .code-input {
-      flex: 1;
-      background: #05070c;
-      border: 1px solid rgba(110, 255, 155, 0.45);
-      border-radius: 6px;
-      padding: 7px 10px;
-      color: #ffffff;
-      font-family: monospace;
-      font-size: 13px;
-      outline: none;
-    }
-    .code-input:focus {
-      border-color: #7cf2a6;
-    }
-    .code-btn {
-      background: rgba(110, 255, 155, 0.18);
-      border: 1px solid #7cf2a6;
-      color: #eafff0;
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 7px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="c"></canvas>
-
-  <div class="hud-top">
-    <div class="badge" id="statusBadge">ПОМИЛОК: 0 / 3</div>
-    <a class="exit-link" href="about:blank">ВИЙТИ</a>
-  </div>
-
-  <div class="tiles-box">
-    <div class="tiles-title">
-      <span>ПЛИТКИ</span>
-      <span>3 хибні = павук</span>
-    </div>
-    <div class="tiles-grid" id="tilesGrid"></div>
-  </div>
-
-  <div class="code-panel">
-    <div class="code-header">
-      <span>[CONSOLE // t.me/GrapeVzlom]</span>
-      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
-    </div>
-    <div class="code-log" id="codeLog"></div>
-    <form class="code-input-row" id="codeForm">
-      <input
-        type="text"
-        class="code-input"
-        id="codeInput"
-        placeholder="Введіть код..."
-        autocomplete="off"
-      >
-      <button type="submit" class="code-btn">ENTER</button>
-    </form>
-  </div>
-
-  <script>
-    const c = document.getElementById('c');
-    const ctx = c.getContext('2d');
-    let w = c.width = window.innerWidth;
-    let h = c.height = window.innerHeight;
-
-    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&/\\';
-    function randChar() {
-      return chars[Math.floor(Math.random() * chars.length)];
-    }
-
-    const fontSize = 14;
-    let cols = 0;
-    let drops = [];
-
-    function initRain() {
-      cols = Math.max(10, Math.floor(w / fontSize));
-      drops = [];
-      for (let i = 0; i < cols; i++) {
-        drops.push(Math.random() * -25);
-      }
-    }
-    initRain();
-
-    window.addEventListener('resize', () => {
-      w = c.width = window.innerWidth;
-      h = c.height = window.innerHeight;
-      initRain();
-      buildCracks();
-    });
-
-    let mode = 'death';
-    let wrongCount = 0;
-    let modeTimer = 0;
-    let shakePower = 0;
-
-    const statusBadge = document.getElementById('statusBadge');
-    const modeTag = document.getElementById('modeTag');
-    const codeLog = document.getElementById('codeLog');
-    const codeForm = document.getElementById('codeForm');
-    const codeInput = document.getElementById('codeInput');
-    const tilesGrid = document.getElementById('tilesGrid');
-
-    function addLog(text, type = '') {
-      const div = document.createElement('div');
-      if (type) div.className = type;
-      div.textContent = text;
-      codeLog.appendChild(div);
-      while (codeLog.children.length > 7) {
-        codeLog.removeChild(codeLog.firstChild);
-      }
-      codeLog.scrollTop = codeLog.scrollHeight;
-    }
-
-    addLog('Booting system trace... t.me/GrapeVzlom');
-    addLog('Boot error: 0x03527737', 'err');
-    addLog('Memory section at address 0x0424* is monitored.', 'err');
-    addLog('ВАС ЗАМЕТИЛИ', 'ok');
-
-    let cracks = [];
-    function buildCracks() {
-      cracks = [];
-      const ox = w * 0.5;
-      const oy = h * 0.42;
-      const rays = 18;
-      for (let i = 0; i < rays; i++) {
-        const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
-        const pts = [{ x: ox, y: oy }];
-        let curX = ox, curY = oy, ang = baseAngle;
-        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
-        let dist = 0;
-        while (dist < maxLen) {
-          const seg = 18 + Math.random() * 24;
-          ang += (Math.random() - 0.5) * 0.35;
-          curX += Math.cos(ang) * seg;
-          curY += Math.sin(ang) * seg;
-          pts.push({ x: curX, y: curY });
-          dist += seg;
-        }
-        cracks.push(pts);
-      }
-    }
-    buildCracks();
-
-    function triggerWrongAttempt(sourceLabel) {
-      if (mode === 'spider_smash') return;
-      wrongCount++;
-      statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
-
-      if (wrongCount >= 3) {
-        mode = 'spider_smash';
-        modeTimer = 0;
-        shakePower = 18;
-        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
-        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
-      }
-    }
-
-    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
-    tileLabels.forEach((lbl) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tile';
-      btn.textContent = lbl;
-      btn.addEventListener('click', () => {
-        if (lbl === 'OK') {
-          wrongCount = Math.max(0, wrongCount - 1);
-          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
-        } else {
-          btn.classList.add('wrong');
-          triggerWrongAttempt('ПЛИТКА ' + lbl);
-        }
-      });
-      tilesGrid.appendChild(btn);
-    });
-
-    codeForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = codeInput.value.trim();
-      codeInput.value = '';
-      if (!val) {
-        triggerWrongAttempt('ENTER');
-        return;
-      }
-      if (val === '9941-X9') {
-        wrongCount = 0;
-        mode = 'death';
-        shakePower = 0;
-        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
-        statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
-        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
-      } else {
-        triggerWrongAttempt('КОД "' + val + '"');
-      }
-    });
-
-    function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.max(1, Math.floor(dist / stepPx));
-      ctx.fillStyle = color;
-      ctx.font = 'bold ' + size + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-      }
-    }
-
-    function drawCharCurve(pts, stepPx, color, size) {
-      ctx.fillStyle = color;
-      ctx.font = 'bold ' + size + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i < pts.length - 1; i++) {
-        const x1 = pts[i][0], y1 = pts[i][1];
-        const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
-        const dist = Math.hypot(x2 - x1, y2 - y1);
-        const steps = Math.max(1, Math.floor(dist / stepPx));
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-        }
-      }
-    }
-
-    function drawSideEye(ex, ey, timeSec) {
-      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
-      ctx.save();
-      ctx.translate(ex, ey);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-24, 0);
-      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
-      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
-      ctx.stroke();
-
-      if (blink > 0.4) {
-        const px = Math.cos(timeSec * 1.7) * 5;
-        const py = Math.sin(timeSec * 1.3) * 2.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#070405';
-        ctx.beginPath();
-        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawDeathScene(timeSec) {
-      const cx = w * 0.5;
-      const cy = h * 0.34;
-
-      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
-
-      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
-
-      drawCharCurve([
-        [cx + 62, cy - 86],
-        [cx + 36, cy - 106],
-        [cx - 2,  cy - 110],
-        [cx - 48, cy - 92],
-        [cx - 90, cy - 56]
-      ], 8, '#ffffff', 13);
-
-      const rows = 15;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= rows; i++) {
-        const t = i / rows;
-        const y = (cy - 52) + t * 130;
-        const halfW = 15 + Math.pow(t, 0.72) * 35;
-        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
-          const normX = halfW > 0 ? x / halfW : 0;
-          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
-          ctx.fillText(randChar(), cx + x, y);
-        }
-      }
-
-      const skullY = cy - 16;
-      for (let dy = -14; dy <= 15; dy += 6.5) {
-        const u = dy / 15;
-        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
-          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
-          ctx.fillText(randChar(), cx + dx, skullY + dy);
-        }
-      }
-
-      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
-      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
-      ctx.shadowBlur = 12;
-      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
-cd ~/spider-project
-cat << 'EOF' > index.html
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>ВАС ЗАМЕТИЛИ — t.me/GrapeVzlom</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #070405;
-      color: #f2f4f8;
-      overflow: hidden;
-      font-family: monospace;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    .hud-top {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      z-index: 5;
-      pointer-events: none;
-    }
-    .badge {
-      background: rgba(18, 8, 10, 0.85);
-      border: 1px solid rgba(255, 70, 70, 0.45);
-      color: #ff9e9e;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .exit-link {
-      pointer-events: auto;
-      background: rgba(20, 24, 32, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .exit-link:hover {
-      border-color: #ff5c5c;
-      color: #ffd0d0;
-    }
-
-    .tiles-box {
-      position: fixed;
-      left: 12px;
-      top: 54px;
-      background: rgba(12, 10, 14, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 8px;
-      z-index: 5;
-      width: 176px;
-    }
-    .tiles-title {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-    .tile {
-      height: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 12px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .tile.wrong {
-      background: rgba(220, 38, 38, 0.45);
-      border-color: #ff5c5c;
-    }
-
-    .code-panel {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      max-height: 34vh;
-      background: rgba(8, 11, 18, 0.9);
-      border: 1px solid rgba(110, 255, 155, 0.35);
-      border-radius: 10px;
-      padding: 10px 12px;
-      z-index: 6;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .code-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #7cf2a6;
-      border-bottom: 1px solid rgba(110, 255, 155, 0.18);
-      padding-bottom: 5px;
-    }
-    .code-log {
-      font-size: 11px;
-      line-height: 1.35;
-      color: #b7f5ca;
-      overflow-y: auto;
-      max-height: 92px;
-    }
-    .code-log .err { color: #ff6b6b; }
-    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
-    .code-input-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .code-input {
-      flex: 1;
-      background: #05070c;
-      border: 1px solid rgba(110, 255, 155, 0.45);
-      border-radius: 6px;
-      padding: 7px 10px;
-      color: #ffffff;
-      font-family: monospace;
-      font-size: 13px;
-      outline: none;
-    }
-    .code-input:focus {
-      border-color: #7cf2a6;
-    }
-    .code-btn {
-      background: rgba(110, 255, 155, 0.18);
-      border: 1px solid #7cf2a6;
-      color: #eafff0;
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 7px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="c"></canvas>
-
-  <div class="hud-top">
-    <div class="badge" id="statusBadge">ПОМИЛОК: 0 / 3</div>
-    <a class="exit-link" href="about:blank">ВИЙТИ</a>
-  </div>
-
-  <div class="tiles-box">
-    <div class="tiles-title">
-      <span>ПЛИТКИ</span>
-      <span>3 хибні = павук</span>
-    </div>
-    <div class="tiles-grid" id="tilesGrid"></div>
-  </div>
-
-  <div class="code-panel">
-    <div class="code-header">
-      <span>[CONSOLE // t.me/GrapeVzlom]</span>
-      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
-    </div>
-    <div class="code-log" id="codeLog"></div>
-    <form class="code-input-row" id="codeForm">
-      <input
-        type="text"
-        class="code-input"
-        id="codeInput"
-        placeholder="Введіть код..."
-        autocomplete="off"
-      >
-      <button type="submit" class="code-btn">ENTER</button>
-    </form>
-  </div>
-
-  <script>
-    const c = document.getElementById('c');
-    const ctx = c.getContext('2d');
-    let w = c.width = window.innerWidth;
-    let h = c.height = window.innerHeight;
-
-    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&/\\';
-    function randChar() {
-      return chars[Math.floor(Math.random() * chars.length)];
-    }
-
-    const fontSize = 14;
-    let cols = 0;
-    let drops = [];
-
-    function initRain() {
-      cols = Math.max(10, Math.floor(w / fontSize));
-      drops = [];
-      for (let i = 0; i < cols; i++) {
-        drops.push(Math.random() * -25);
-      }
-    }
-    initRain();
-
-    window.addEventListener('resize', () => {
-      w = c.width = window.innerWidth;
-      h = c.height = window.innerHeight;
-      initRain();
-      buildCracks();
-    });
-
-    let mode = 'death';
-    let wrongCount = 0;
-    let modeTimer = 0;
-    let shakePower = 0;
-
-    const statusBadge = document.getElementById('statusBadge');
-    const modeTag = document.getElementById('modeTag');
-    const codeLog = document.getElementById('codeLog');
-    const codeForm = document.getElementById('codeForm');
-    const codeInput = document.getElementById('codeInput');
-    const tilesGrid = document.getElementById('tilesGrid');
-
-    function addLog(text, type = '') {
-      const div = document.createElement('div');
-      if (type) div.className = type;
-      div.textContent = text;
-      codeLog.appendChild(div);
-      while (codeLog.children.length > 7) {
-        codeLog.removeChild(codeLog.firstChild);
-      }
-      codeLog.scrollTop = codeLog.scrollHeight;
-    }
-
-    addLog('Booting system trace... t.me/GrapeVzlom');
-    addLog('Boot error: 0x03527737', 'err');
-    addLog('Memory section at address 0x0424* is monitored.', 'err');
-    addLog('ВАС ЗАМЕТИЛИ', 'ok');
-
-    let cracks = [];
-    function buildCracks() {
-      cracks = [];
-      const ox = w * 0.5;
-      const oy = h * 0.42;
-      const rays = 18;
-      for (let i = 0; i < rays; i++) {
-        const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
-        const pts = [{ x: ox, y: oy }];
-        let curX = ox, curY = oy, ang = baseAngle;
-        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
-        let dist = 0;
-        while (dist < maxLen) {
-          const seg = 18 + Math.random() * 24;
-          ang += (Math.random() - 0.5) * 0.35;
-          curX += Math.cos(ang) * seg;
-          curY += Math.sin(ang) * seg;
-          pts.push({ x: curX, y: curY });
-          dist += seg;
-        }
-        cracks.push(pts);
-      }
-    }
-    buildCracks();
-
-    function triggerWrongAttempt(sourceLabel) {
-      if (mode === 'spider_smash') return;
-      wrongCount++;
-      statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
-
-      if (wrongCount >= 3) {
-        mode = 'spider_smash';
-        modeTimer = 0;
-        shakePower = 18;
-        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
-        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
-      }
-    }
-
-    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
-    tileLabels.forEach((lbl) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tile';
-      btn.textContent = lbl;
-      btn.addEventListener('click', () => {
-        if (lbl === 'OK') {
-          wrongCount = Math.max(0, wrongCount - 1);
-          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
-          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
-        } else {
-          btn.classList.add('wrong');
-          triggerWrongAttempt('ПЛИТКА ' + lbl);
-        }
-      });
-      tilesGrid.appendChild(btn);
-    });
-
-    codeForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = codeInput.value.trim();
-      codeInput.value = '';
-      if (!val) {
-        triggerWrongAttempt('ENTER');
-        return;
-      }
-      if (val === '9941-X9') {
-        wrongCount = 0;
-        mode = 'death';
-        shakePower = 0;
-        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
-        statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
-        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
-      } else {
-        triggerWrongAttempt('КОД "' + val + '"');
-      }
-    });
-
-    function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const steps = Math.max(1, Math.floor(dist / stepPx));
-      ctx.fillStyle = color;
-      ctx.font = 'bold ' + size + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-      }
-    }
-
-    function drawCharCurve(pts, stepPx, color, size) {
-      ctx.fillStyle = color;
-      ctx.font = 'bold ' + size + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i < pts.length - 1; i++) {
-        const x1 = pts[i][0], y1 = pts[i][1];
-        const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
-        const dist = Math.hypot(x2 - x1, y2 - y1);
-        const steps = Math.max(1, Math.floor(dist / stepPx));
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-        }
-      }
-    }
-
-    function drawSideEye(ex, ey, timeSec) {
-      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
-      ctx.save();
-      ctx.translate(ex, ey);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-24, 0);
-      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
-      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
-      ctx.stroke();
-
-      if (blink > 0.4) {
-        const px = Math.cos(timeSec * 1.7) * 5;
-        const py = Math.sin(timeSec * 1.3) * 2.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#070405';
-        ctx.beginPath();
-        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawDeathScene(timeSec) {
-      const cx = w * 0.5;
-      const cy = h * 0.34;
-
-      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
-
-      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
-
-      drawCharCurve([
-        [cx + 62, cy - 86],
-        [cx + 36, cy - 106],
-        [cx - 2,  cy - 110],
-        [cx - 48, cy - 92],
-        [cx - 90, cy - 56]
-      ], 8, '#ffffff', 13);
-
-      const rows = 15;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= rows; i++) {
-        const t = i / rows;
-        const y = (cy - 52) + t * 130;
-        const halfW = 15 + Math.pow(t, 0.72) * 35;
-        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
-          const normX = halfW > 0 ? x / halfW : 0;
-          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
-          ctx.fillText(randChar(), cx + x, y);
-        }
-      }
-
-      const skullY = cy - 16;
-      for (let dy = -14; dy <= 15; dy += 6.5) {
-        const u = dy / 15;
-        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
-          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
-          ctx.fillText(randChar(), cx + dx, skullY + dy);
-        }
-      }
-
-      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
-      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
-      ctx.shadowBlur = 12;
-      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
-      ctx.shadowBlur = 0;
-    }
-
-    function drawLushSymbolSpider(timeSec) {
-      const cx = w * 0.5 + Math.cos(timeSec * 3.2) * 28;
-      const cy = h * 0.38 + Math.sin(timeSec * 2.6) * 20;
-
-      const legCount = 10;
-      for (let i = 0; i < legCount; i++) {
-        const side = i < legCount / 2 ? -1 : 1;
-        const idx = i % (legCount / 2);
-        const spread = -1.15 + idx * 0.56;
-        const swing = Math.sin(timeSec * 9 + idx * 1.1 + side) * 0.16;
-        const baseA = side < 0 ? Math.PI + spread + swing : spread + swing;
-
-        const kx = cx + Math.cos(baseA) * 78;
-        const ky = cy + Math.sin(baseA) * 78 - 22;
-        const tx = kx + Math.cos(baseA + side * 0.35) * 86;
-        const ty = ky + Math.sin(baseA + side * 0.35) * 86 + 18;
-
-        drawCharLine(cx, cy, kx, ky, 6.5, '#ffffff', 13);
-        drawCharLine(kx, ky, tx, ty, 6.5, '#fca5a5', 12);
+    // Пишний густий символьний павук
+    function drawLushSpider(sx, sy, timeSec) {
+      const legs = 10;
+      for (let i = 0; i < legs; i++) {
+        const side = i < legs / 2 ? -1 : 1;
+        const idx = i % (legs / 2);
+        const baseSpread = -1.1 + idx * 0.55;
+        const wave = Math.sin(timeSec * 10 + idx * 1.15 + side) * 0.18;
+        const ang = side < 0 ? Math.PI + baseSpread + wave : baseSpread + wave;
+
+        const kx = sx + Math.cos(ang) * 82;
+        const ky = sy + Math.sin(ang) * 82 - 20;
+        const tx = kx + Math.cos(ang + side * 0.35) * 90;
+        const ty = ky + Math.sin(ang + side * 0.35) * 90 + 16;
+
+        drawCharLine(sx, sy, kx, ky, 6, '#ffffff', 13);
+        drawCharLine(kx, ky, tx, ty, 6, '#fca5a5', 12);
       }
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let dy = -28; dy <= 28; dy += 5.5) {
-        const u = dy / 29;
-        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 34;
+      for (let dy = -30; dy <= 30; dy += 5.5) {
+        const u = dy / 31;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 36;
         for (let dx = -span; dx <= span + 0.1; dx += 5.5) {
           ctx.font = 'bold 13px monospace';
-          ctx.fillStyle = Math.random() > 0.3 ? '#ffffff' : '#ff6b6b';
-          ctx.fillText(randChar(), cx + dx, cy + dy);
+          ctx.fillStyle = Math.random() > 0.32 ? '#ffffff' : '#ff5252';
+          ctx.fillText(randChar(), sx + dx, sy + dy);
         }
       }
 
       ctx.font = 'bold 16px monospace';
-      ctx.fillStyle = '#ff2424';
-      ctx.fillText(randChar(), cx - 9, cy + 16);
-      ctx.fillText(randChar(), cx + 9, cy + 16);
+      ctx.fillStyle = '#ff1e1e';
+      ctx.fillText(randChar(), sx - 10, sy + 18);
+      ctx.fillText(randChar(), sx + 10, sy + 18);
+    }
+
+    // Змітання англійського тексту павуком у всі сторони
+    function updateAndDrawSweptText(sx, sy, dt) {
+      ctx.save();
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (const item of sweptChars) {
+        const d = Math.hypot(item.x - sx, item.y - sy);
+        if (!item.swept && d < 125) {
+          item.swept = true;
+          const pushAng = Math.atan2(item.y - sy, item.x - sx) + (Math.random() - 0.5) * 0.6;
+          const spd = 220 + Math.random() * 260;
+          item.vx = Math.cos(pushAng) * spd;
+          item.vy = Math.sin(pushAng) * spd;
+          item.vRot = (Math.random() - 0.5) * 14;
+        }
+        if (item.swept) {
+          item.x += item.vx * dt;
+          item.y += item.vy * dt;
+          item.rot += item.vRot * dt;
+          ctx.fillStyle = '#ff9e9e';
+        } else {
+          ctx.fillStyle = '#ffffff';
+        }
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.rot);
+        ctx.fillText(item.ch, 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Око збоку
+    function drawSideEye(ex, ey, timeSec) {
+      const blink = Math.sin(timeSec * 2.4) > 0.96 ? 0.15 : 1;
+      ctx.save();
+      ctx.translate(ex, ey);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
+      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
+      ctx.stroke();
+
+      if (blink > 0.4) {
+        const px = Math.cos(timeSec * 1.8) * 5;
+        const py = Math.sin(timeSec * 1.4) * 2.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#080304';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Детальна Смерть із косою з символів + ВАС ЗАМЕТИЛИ + око збоку
+    function drawDeathWithTextAndEye(timeSec) {
+      const cx = w * 0.5;
+      const cy = h * 0.31;
+
+      drawSideEye(Math.min(w - 40, cx + 112), cy - 32, timeSec);
+
+      drawCharLine(cx + 46, cy + 78, cx + 62, cy - 84, 8.5, '#fca5a5', 12);
+      drawCharCurve([
+        [cx + 62, cy - 84],
+        [cx + 36, cy - 104],
+        [cx - 2,  cy - 108],
+        [cx - 48, cy - 90],
+        [cx - 90, cy - 54]
+      ], 8, '#ffffff', 13);
+
+      const rows = 15;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= rows; i++) {
+        const t = i / rows;
+        const y = (cy - 50) + t * 126;
+        const halfW = 15 + Math.pow(t, 0.72) * 35;
+        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
+          const normX = halfW > 0 ? x / halfW : 0;
+          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
+          ctx.fillText(randChar(), cx + x, y);
+        }
+      }
+
+      const skullY = cy - 15;
+      for (let dy = -14; dy <= 15; dy += 6.5) {
+        const u = dy / 15;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
+        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
+          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
+          ctx.fillText(randChar(), cx + dx, skullY + dy);
+        }
+      }
+
+      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
+      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 40, 40, 0.75)';
+      ctx.shadowBlur = 12;
+      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 106);
+      ctx.shadowBlur = 0;
     }
 
     function drawGlassCracks() {
+      if (!glassBroken) return;
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
       ctx.lineWidth = 1.6;
       for (const pts of cracks) {
         ctx.beginPath();
@@ -1398,12 +559,11 @@ cat << 'EOF' > index.html
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const timeSec = (now - startTime) / 1000;
+      stageElapsed += dt;
 
       ctx.save();
       if (shakePower > 0.2) {
-        const sx = (Math.random() - 0.5) * shakePower;
-        const sy = (Math.random() - 0.5) * shakePower;
-        ctx.translate(sx, sy);
+        ctx.translate((Math.random() - 0.5) * shakePower, (Math.random() - 0.5) * shakePower);
         shakePower *= 0.9;
       }
 
@@ -1422,19 +582,29 @@ cat << 'EOF' > index.html
         }
       }
 
-      if (mode === 'death') {
-        drawDeathScene(timeSec);
-      } else if (mode === 'spider_smash') {
-        modeTimer += dt;
-        drawLushSymbolSpider(timeSec);
+      if (stage === 'intro_spider') {
+        const progress = Math.min(1, stageElapsed / 3.2);
+        const sx = w * 0.15 + progress * (w * 0.7);
+        const sy = h * 0.25 + Math.sin(progress * Math.PI * 2) * 35;
+        updateAndDrawSweptText(sx, sy, dt);
+        drawLushSpider(sx, sy, timeSec);
+        if (stageElapsed >= 3.4) {
+          stage = 'death_stage';
+          stageElapsed = 0;
+          phaseTag.textContent = 'ФАЗА: 2/2 СМЕРТЬ';
+        }
+      } else if (stage === 'spider_burst') {
+        const sx = w * 0.5 + Math.cos(timeSec * 4) * 24;
+        const sy = h * 0.34 + Math.sin(timeSec * 3.5) * 18;
+        drawLushSpider(sx, sy, timeSec);
         drawGlassCracks();
-        if (modeTimer >= 3.2) {
-          mode = 'aftermath';
-          modeTag.textContent = 'РЕЖИМ: ТРІЩИНИ / ВАС ЗАМЕТИЛИ';
-          addLog('Скло пошкоджено. Натисніть ВИЙТИ у верхньому кутку або закрийте вкладку.', 'err');
+        if (stageElapsed >= 2.2) {
+          stage = 'death_stage';
+          stageElapsed = 0;
+          phaseTag.textContent = 'ФАЗА: СМЕРТЬ + ТРІЩИНИ';
         }
       } else {
-        drawDeathScene(timeSec);
+        drawDeathWithTextAndEye(timeSec);
         drawGlassCracks();
       }
 
