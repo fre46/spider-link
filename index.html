@@ -166,12 +166,25 @@
     const scytheClusters = [{ dx: 78, dy: -54, text: '000\\' },{ dx: 82, dy: -46, text: '00000\\' },{ dx: 86, dy: -38, text: '00000000' },{ dx: 92, dy: -30, text: '/0000000' },{ dx: 96, dy: -22, text: '/0000000' },{ dx: 100, dy: -14, text: '00000' },{ dx: 104, dy: -6, text: '0000' },{ dx: 106, dy: 2, text: '0000' },{ dx: 108, dy: 10, text: '0000' },{ dx: 109, dy: 18, text: '000' },{ dx: 110, dy: 26, text: '000' },{ dx: 111, dy: 34, text: '00' },{ dx: 111, dy: 42, text: '00' },{ dx: 112, dy: 50, text: '0' }];
 
     function drawExactPhotoDeath() {
-      const scale = Math.min(1.85, Math.max(1.25, Math.min(w, h) / 420)), cx = Math.min(w * 0.28, 155 * scale), cy = Math.min(h * 0.22, 115 * scale);
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f8fafc';
-      deathFigureLines.forEach((rowStr, idx) => { ctx.fillText(rowStr, -56, -(deathFigureLines.length * 7.5) * 0.5 + idx * 7.5); });
-      drawGlyphLine(12, 22, 66, -54, 7, '#f8fafc', 11);
-      ctx.font = 'bold 10.5px monospace'; ctx.fillStyle = '#ffffff';
-      scytheClusters.forEach((cl) => { ctx.fillText(cl.text, cl.dx, cl.dy); });
+      const scale = Math.min(3.1, Math.max(2.1, Math.min(w, h) / 260));
+      const cx = Math.min(w * 0.34, 92 * scale);
+      const cy = Math.min(h * 0.24, 68 * scale);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      deathFigureLines.forEach((rowStr, idx) => {
+        ctx.fillText(rowStr, -56, -(deathFigureLines.length * 7.8) * 0.5 + idx * 7.8);
+      });
+      drawGlyphLine(12, 22, 66, -54, 6.5, '#ffffff', 12);
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillStyle = '#ffffff';
+      scytheClusters.forEach((cl) => {
+        ctx.fillText(cl.text, cl.dx, cl.dy);
+      });
       ctx.restore();
     }
 
