@@ -1,2 +1,129 @@
-pkg install nano
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Spider</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #070709; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+let w = c.width = innerWidth, h = c.height = innerHeight;
+addEventListener('resize', () => { w = c.width = innerWidth; h = c.height = innerHeight; });
 
+const target = { x: w / 2, y: h / 2 };
+const spider = { x: w / 2, y: h / 2, angle: 0 };
+const legs = Array.from({ length: 8 }, (_, i) => {
+  const side = i < 4 ? -1 : 1;
+  const idx = i % 4;
+  return {
+    side,
+    baseAngle: side * (0.45 + idx * 0.48),
+    reach: 65 + (idx === 1 || idx === 2 ? 18 : 0),
+    fx: w / 2, fy: h / 2,
+    sx: w / 2, sy: h / 2,
+    tx: w / 2, ty: h / 2,
+    step: 1
+  };
+});
+
+function setTarget(e) {
+  const p = e.touches ? e.touches[0] : e;
+  target.x = p.clientX;
+  target.y = p.clientY;
+}
+addEventListener('mousemove', setTarget);
+addEventListener('touchstart', setTarget, { passive: true });
+addEventListener('touchmove', setTarget, { passive: true });
+
+function drawLeg(x0, y0, x2, y2, side) {
+  const mx = (x0 + x2) / 2, my = (y0 + y2) / 2;
+  const dx = x2 - x0, dy = y2 - y0;
+  const dist = Math.hypot(dx, dy) || 1;
+  const lift = Math.max(18, 48 - dist * 0.25);
+  const nx = -dy / dist * side, ny = dx / dist * side;
+  const kx = mx + nx * lift, ky = my + ny * lift;
+
+  ctx.strokeStyle = '#d4d4dc';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(kx, ky);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function loop() {
+  ctx.fillStyle = 'rgba(7, 7, 9, 0.45)';
+  ctx.fillRect(0, 0, w, h);
+
+  const dx = target.x - spider.x, dy = target.y - spider.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 4) {
+    const desired = Math.atan2(dy, dx);
+    let diff = desired - spider.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    spider.angle += diff * 0.12;
+    const speed = Math.min(5.5, dist * 0.06);
+    spider.x += Math.cos(spider.angle) * speed;
+    spider.y += Math.sin(spider.angle) * speed;
+  }
+
+  legs.forEach((leg, i) => {
+    const idealA = spider.angle + leg.baseAngle;
+    const ix = spider.x + Math.cos(idealA) * leg.reach;
+    const iy = spider.y + Math.sin(idealA) * leg.reach;
+
+    if (leg.step >= 1 && Math.hypot(ix - leg.fx, iy - leg.fy) > 34) {
+      const oppositeMoving = legs.some((o, j) => j !== i && (j % 2 === i % 2) && o.step < 1);
+      if (!oppositeMoving) {
+        leg.sx = leg.fx; leg.sy = leg.fy;
+        leg.tx = ix + Math.cos(spider.angle) * 14;
+        leg.ty = iy + Math.sin(spider.angle) * 14;
+        leg.step = 0;
+      }
+    }
+    if (leg.step < 1) {
+      leg.step = Math.min(1, leg.step + 0.16);
+      const t = leg.step * leg.step * (3 - 2 * leg.step);
+      leg.fx = leg.sx + (leg.tx - leg.sx) * t;
+      leg.fy = leg.sy + (leg.ty - leg.sy) * t;
+    }
+    drawLeg(spider.x, spider.y, leg.fx, leg.fy, leg.side);
+  });
+
+  ctx.save();
+  ctx.translate(spider.x, spider.y);
+  ctx.rotate(spider.angle);
+
+  ctx.fillStyle = '#18181f';
+  ctx.strokeStyle = '#e2e2ea';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(-15, 0, 14, 10, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(4, 0, 9, 7, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ff2a2a';
+  ctx.beginPath();
+  ctx.arc(11, -3, 2, 0, Math.PI * 2);
+  ctx.arc(11, 3, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
