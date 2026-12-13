@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>t.me/GrapeVzlom — вас заметили</title>
+  <title>ВАС ЗАМЕТИЛИ — t.me/GrapeVzlom</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #040507;
-      color: #d8e2dc;
+      background: #070405;
+      color: #f2f4f8;
       overflow: hidden;
       font-family: monospace;
     }
@@ -17,19 +17,96 @@
       width: 100vw;
       height: 100vh;
     }
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(18, 8, 10, 0.85);
+      border: 1px solid rgba(255, 70, 70, 0.45);
+      color: #ff9e9e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link {
+      pointer-events: auto;
+      background: rgba(20, 24, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link:hover {
+      border-color: #ff5c5c;
+      color: #ffd0d0;
+    }
+
+    .tiles-box {
+      position: fixed;
+      left: 12px;
+      top: 54px;
+      background: rgba(12, 10, 14, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px;
+      z-index: 5;
+      width: 176px;
+    }
+    .tiles-title {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .tile {
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tile.wrong {
+      background: rgba(220, 38, 38, 0.45);
+      border-color: #ff5c5c;
+    }
+
     .code-panel {
       position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      max-height: 30vh;
-      background: rgba(8, 11, 16, 0.86);
-      border: 1px solid rgba(110, 255, 155, 0.28);
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-height: 34vh;
+      background: rgba(8, 11, 18, 0.9);
+      border: 1px solid rgba(110, 255, 155, 0.35);
       border-radius: 10px;
       padding: 10px 12px;
-      backdrop-filter: blur(4px);
-      pointer-events: none;
-      overflow: hidden;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .code-header {
       display: flex;
@@ -38,36 +115,82 @@
       font-size: 12px;
       font-weight: 700;
       color: #7cf2a6;
-      border-bottom: 1px solid rgba(110, 255, 155, 0.16);
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(110, 255, 155, 0.18);
+      padding-bottom: 5px;
     }
-    .code-lines {
-      font-size: 11.5px;
-      line-height: 1.42;
+    .code-log {
+      font-size: 11px;
+      line-height: 1.35;
       color: #b7f5ca;
-      white-space: pre-wrap;
-      word-break: break-word;
+      overflow-y: auto;
+      max-height: 92px;
     }
-    .code-lines .dim {
-      color: #6f8878;
+    .code-log .err { color: #ff6b6b; }
+    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
-    .code-lines .accent {
-      color: #ff5c5c;
+    .code-input {
+      flex: 1;
+      background: #05070c;
+      border: 1px solid rgba(110, 255, 155, 0.45);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    .code-input:focus {
+      border-color: #7cf2a6;
+    }
+    .code-btn {
+      background: rgba(110, 255, 155, 0.18);
+      border: 1px solid #7cf2a6;
+      color: #eafff0;
+      font-family: monospace;
       font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
 
-  <div class="code-panel" aria-hidden="true">
-    <div class="code-header">
-      <span>[NODE // ACTIVE_TRACE]</span>
-      <span>t.me/GrapeVzlom</span>
+  <div class="hud-top">
+    <div class="badge" id="statusBadge">ПОМИЛОК: 0 / 3</div>
+    <a class="exit-link" href="about:blank">ВИЙТИ</a>
+  </div>
+
+  <div class="tiles-box">
+    <div class="tiles-title">
+      <span>ПЛИТКИ</span>
+      <span>3 хибні = павук</span>
     </div>
-    <div class="code-lines" id="codeLines"></div>
+    <div class="tiles-grid" id="tilesGrid"></div>
+  </div>
+
+  <div class="code-panel">
+    <div class="code-header">
+      <span>[CONSOLE // t.me/GrapeVzlom]</span>
+      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
+    </div>
+    <div class="code-log" id="codeLog"></div>
+    <form class="code-input-row" id="codeForm">
+      <input
+        type="text"
+        class="code-input"
+        id="codeInput"
+        placeholder="Введіть код..."
+        autocomplete="off"
+      >
+      <button type="submit" class="code-btn">ENTER</button>
+    </form>
   </div>
 
   <script>
@@ -76,7 +199,7 @@
     let w = c.width = window.innerWidth;
     let h = c.height = window.innerHeight;
 
-    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&';
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&/\\';
     function randChar() {
       return chars[Math.floor(Math.random() * chars.length)];
     }
@@ -98,6 +221,114 @@
       w = c.width = window.innerWidth;
       h = c.height = window.innerHeight;
       initRain();
+      buildCracks();
+    });
+
+    let mode = 'death';
+    let wrongCount = 0;
+    let modeTimer = 0;
+    let shakePower = 0;
+
+    const statusBadge = document.getElementById('statusBadge');
+    const modeTag = document.getElementById('modeTag');
+    const codeLog = document.getElementById('codeLog');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const tilesGrid = document.getElementById('tilesGrid');
+
+    function addLog(text, type = '') {
+      const div = document.createElement('div');
+      if (type) div.className = type;
+      div.textContent = text;
+      codeLog.appendChild(div);
+      while (codeLog.children.length > 7) {
+        codeLog.removeChild(codeLog.firstChild);
+      }
+      codeLog.scrollTop = codeLog.scrollHeight;
+    }
+
+    addLog('Booting system trace... t.me/GrapeVzlom');
+    addLog('Boot error: 0x03527737', 'err');
+    addLog('Memory section at address 0x0424* is monitored.', 'err');
+    addLog('ВАС ЗАМЕТИЛИ', 'ok');
+
+    let cracks = [];
+    function buildCracks() {
+      cracks = [];
+      const ox = w * 0.5;
+      const oy = h * 0.42;
+      const rays = 18;
+      for (let i = 0; i < rays; i++) {
+        const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
+        const pts = [{ x: ox, y: oy }];
+        let curX = ox, curY = oy, ang = baseAngle;
+        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
+        let dist = 0;
+        while (dist < maxLen) {
+          const seg = 18 + Math.random() * 24;
+          ang += (Math.random() - 0.5) * 0.35;
+          curX += Math.cos(ang) * seg;
+          curY += Math.sin(ang) * seg;
+          pts.push({ x: curX, y: curY });
+          dist += seg;
+        }
+        cracks.push(pts);
+      }
+    }
+    buildCracks();
+
+    function triggerWrongAttempt(sourceLabel) {
+      if (mode === 'spider_smash') return;
+      wrongCount++;
+      statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
+
+      if (wrongCount >= 3) {
+        mode = 'spider_smash';
+        modeTimer = 0;
+        shakePower = 18;
+        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
+        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
+      }
+    }
+
+    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
+    tileLabels.forEach((lbl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tile';
+      btn.textContent = lbl;
+      btn.addEventListener('click', () => {
+        if (lbl === 'OK') {
+          wrongCount = Math.max(0, wrongCount - 1);
+          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
+        } else {
+          btn.classList.add('wrong');
+          triggerWrongAttempt('ПЛИТКА ' + lbl);
+        }
+      });
+      tilesGrid.appendChild(btn);
+    });
+
+    codeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = codeInput.value.trim();
+      codeInput.value = '';
+      if (!val) {
+        triggerWrongAttempt('ENTER');
+        return;
+      }
+      if (val === '9941-X9') {
+        wrongCount = 0;
+        mode = 'death';
+        shakePower = 0;
+        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
+        statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
+        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
+      } else {
+        triggerWrongAttempt('КОД "' + val + '"');
+      }
     });
 
     function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
@@ -130,161 +361,1084 @@
       }
     }
 
-    const spicePhrases = [
-      'вас заметили',
-      'ПОГЛЯД ЗАФІКСОВАНО',
-      'ТИ В ПОЛІ ЗОРУ',
-      'вас заметили'
-    ];
+    function drawSideEye(ex, ey, timeSec) {
+      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
+      ctx.save();
+      ctx.translate(ex, ey);
 
-    function drawDetailedDeath(timeSec) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
+      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
+      ctx.stroke();
+
+      if (blink > 0.4) {
+        const px = Math.cos(timeSec * 1.7) * 5;
+        const py = Math.sin(timeSec * 1.3) * 2.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#070405';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawDeathScene(timeSec) {
       const cx = w * 0.5;
       const cy = h * 0.34;
-      const glitch = Math.sin(timeSec * 9) > 0.92 ? (Math.random() - 0.5) * 6 : 0;
 
-      ctx.save();
-      ctx.translate(glitch, 0);
+      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
 
-      // Древко коси з символів
-      drawCharLine(cx + 50, cy + 84, cx + 66, cy - 88, 9, '#b8c0d4', 12);
-
-      // Вигнуте лезо коси (подвійна дуга з символів)
-      drawCharCurve([
-        [cx + 66, cy - 88],
-        [cx + 40, cy - 108],
-        [cx + 2,  cy - 112],
-        [cx - 46, cy - 94],
-        [cx - 92, cy - 58]
-      ], 8.5, '#f2f6ff', 13);
+      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
 
       drawCharCurve([
-        [cx + 62, cy - 80],
-        [cx + 36, cy - 97],
-        [cx + 0,  cy - 100],
-        [cx - 42, cy - 83],
-        [cx - 82, cy - 51]
-      ], 9.5, '#9aa4ba', 11);
+        [cx + 62, cy - 86],
+        [cx + 36, cy - 106],
+        [cx - 2,  cy - 110],
+        [cx - 48, cy - 92],
+        [cx - 90, cy - 56]
+      ], 8, '#ffffff', 13);
 
-      // Капюшон і складки плаща з цифр та букв
-      const cloakRows = 15;
+      const rows = 15;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let i = 0; i <= cloakRows; i++) {
-        const t = i / cloakRows;
-        const y = (cy - 52) + t * 134;
-        const halfW = 15 + Math.pow(t, 0.72) * 36;
-        for (let x = -halfW; x <= halfW + 0.1; x += 8.5) {
+      for (let i = 0; i <= rows; i++) {
+        const t = i / rows;
+        const y = (cy - 52) + t * 130;
+        const halfW = 15 + Math.pow(t, 0.72) * 35;
+        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
           const normX = halfW > 0 ? x / halfW : 0;
-          const isRim = Math.abs(normX) > 0.84 || i === 0 || i === cloakRows;
-          const foldWave = Math.sin(normX * Math.PI * 3 + t * 4);
-
-          if (isRim) {
-            ctx.font = 'bold 13px monospace';
-            ctx.fillStyle = '#e8edf7';
-          } else if (t < 0.34) {
-            ctx.font = 'bold 12px monospace';
-            ctx.fillStyle = foldWave > 0 ? '#a8b1c7' : '#7a8399';
-          } else {
-            ctx.font = 'bold 12px monospace';
-            ctx.fillStyle = foldWave > 0.2 ? '#8d96ad' : '#5e667a';
-          }
+          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
           ctx.fillText(randChar(), cx + x, y);
         }
       }
 
-      // Деталізований череп у капюшоні
       const skullY = cy - 16;
-      for (let dy = -15; dy <= 16; dy += 6.5) {
-        const u = dy / 16;
-        const cheekFactor = dy > 3 ? 0.82 : 1;
-        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 15 * cheekFactor;
+      for (let dy = -14; dy <= 15; dy += 6.5) {
+        const u = dy / 15;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
         for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
-          const leftEye = Math.hypot(dx + 5.5, dy + 1.5) < 4.1;
-          const rightEye = Math.hypot(dx - 5.5, dy + 1.5) < 4.1;
-          const nose = Math.abs(dx) < 2.2 && dy > 2.5 && dy < 7.2;
-          const teethRow = dy > 9.5 && dy < 14.5 && Math.abs(Math.sin(dx * 1.3)) > 0.35;
-
-          if (leftEye || rightEye || nose) {
-            ctx.font = 'bold 11px monospace';
-            ctx.fillStyle = '#040507';
-          } else if (teethRow) {
-            ctx.font = 'bold 11px monospace';
-            ctx.fillStyle = '#cfd6e6';
-          } else {
-            ctx.font = 'bold 12px monospace';
-            ctx.fillStyle = '#ffffff';
-          }
+          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
           ctx.fillText(randChar(), cx + dx, skullY + dy);
         }
       }
 
-      // Акцентний напис із "перчинкою"
-      const phraseIndex = Math.floor(timeSec / 2.2) % spicePhrases.length;
-      const phrase = spicePhrases[phraseIndex];
-      const titleSize = Math.max(24, Math.min(42, Math.floor(w * 0.075)));
+      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
       ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255, 65, 65, 0.55)';
-      ctx.shadowBlur = 14;
-      ctx.fillText(phrase, cx, cy + 118);
+      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
+      ctx.shadowBlur = 12;
+      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
+cd ~/spider-project
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ВАС ЗАМЕТИЛИ — t.me/GrapeVzlom</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #070405;
+      color: #f2f4f8;
+      overflow: hidden;
+      font-family: monospace;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(18, 8, 10, 0.85);
+      border: 1px solid rgba(255, 70, 70, 0.45);
+      color: #ff9e9e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link {
+      pointer-events: auto;
+      background: rgba(20, 24, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link:hover {
+      border-color: #ff5c5c;
+      color: #ffd0d0;
+    }
 
+    .tiles-box {
+      position: fixed;
+      left: 12px;
+      top: 54px;
+      background: rgba(12, 10, 14, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px;
+      z-index: 5;
+      width: 176px;
+    }
+    .tiles-title {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .tile {
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tile.wrong {
+      background: rgba(220, 38, 38, 0.45);
+      border-color: #ff5c5c;
+    }
+
+    .code-panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-height: 34vh;
+      background: rgba(8, 11, 18, 0.9);
+      border: 1px solid rgba(110, 255, 155, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7cf2a6;
+      border-bottom: 1px solid rgba(110, 255, 155, 0.18);
+      padding-bottom: 5px;
+    }
+    .code-log {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #b7f5ca;
+      overflow-y: auto;
+      max-height: 92px;
+    }
+    .code-log .err { color: #ff6b6b; }
+    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .code-input {
+      flex: 1;
+      background: #05070c;
+      border: 1px solid rgba(110, 255, 155, 0.45);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    .code-input:focus {
+      border-color: #7cf2a6;
+    }
+    .code-btn {
+      background: rgba(110, 255, 155, 0.18);
+      border: 1px solid #7cf2a6;
+      color: #eafff0;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="hud-top">
+    <div class="badge" id="statusBadge">ПОМИЛОК: 0 / 3</div>
+    <a class="exit-link" href="about:blank">ВИЙТИ</a>
+  </div>
+
+  <div class="tiles-box">
+    <div class="tiles-title">
+      <span>ПЛИТКИ</span>
+      <span>3 хибні = павук</span>
+    </div>
+    <div class="tiles-grid" id="tilesGrid"></div>
+  </div>
+
+  <div class="code-panel">
+    <div class="code-header">
+      <span>[CONSOLE // t.me/GrapeVzlom]</span>
+      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
+    </div>
+    <div class="code-log" id="codeLog"></div>
+    <form class="code-input-row" id="codeForm">
+      <input
+        type="text"
+        class="code-input"
+        id="codeInput"
+        placeholder="Введіть код..."
+        autocomplete="off"
+      >
+      <button type="submit" class="code-btn">ENTER</button>
+    </form>
+  </div>
+
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let w = c.width = window.innerWidth;
+    let h = c.height = window.innerHeight;
+
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&/\\';
+    function randChar() {
+      return chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    const fontSize = 14;
+    let cols = 0;
+    let drops = [];
+
+    function initRain() {
+      cols = Math.max(10, Math.floor(w / fontSize));
+      drops = [];
+      for (let i = 0; i < cols; i++) {
+        drops.push(Math.random() * -25);
+      }
+    }
+    initRain();
+
+    window.addEventListener('resize', () => {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      initRain();
+      buildCracks();
+    });
+
+    let mode = 'death';
+    let wrongCount = 0;
+    let modeTimer = 0;
+    let shakePower = 0;
+
+    const statusBadge = document.getElementById('statusBadge');
+    const modeTag = document.getElementById('modeTag');
+    const codeLog = document.getElementById('codeLog');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const tilesGrid = document.getElementById('tilesGrid');
+
+    function addLog(text, type = '') {
+      const div = document.createElement('div');
+      if (type) div.className = type;
+      div.textContent = text;
+      codeLog.appendChild(div);
+      while (codeLog.children.length > 7) {
+        codeLog.removeChild(codeLog.firstChild);
+      }
+      codeLog.scrollTop = codeLog.scrollHeight;
+    }
+
+    addLog('Booting system trace... t.me/GrapeVzlom');
+    addLog('Boot error: 0x03527737', 'err');
+    addLog('Memory section at address 0x0424* is monitored.', 'err');
+    addLog('ВАС ЗАМЕТИЛИ', 'ok');
+
+    let cracks = [];
+    function buildCracks() {
+      cracks = [];
+      const ox = w * 0.5;
+      const oy = h * 0.42;
+      const rays = 18;
+      for (let i = 0; i < rays; i++) {
+        const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
+        const pts = [{ x: ox, y: oy }];
+        let curX = ox, curY = oy, ang = baseAngle;
+        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
+        let dist = 0;
+        while (dist < maxLen) {
+          const seg = 18 + Math.random() * 24;
+          ang += (Math.random() - 0.5) * 0.35;
+          curX += Math.cos(ang) * seg;
+          curY += Math.sin(ang) * seg;
+          pts.push({ x: curX, y: curY });
+          dist += seg;
+        }
+        cracks.push(pts);
+      }
+    }
+    buildCracks();
+
+    function triggerWrongAttempt(sourceLabel) {
+      if (mode === 'spider_smash') return;
+      wrongCount++;
+      statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
+
+      if (wrongCount >= 3) {
+        mode = 'spider_smash';
+        modeTimer = 0;
+        shakePower = 18;
+        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
+        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
+      }
+    }
+
+    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
+    tileLabels.forEach((lbl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tile';
+      btn.textContent = lbl;
+      btn.addEventListener('click', () => {
+        if (lbl === 'OK') {
+          wrongCount = Math.max(0, wrongCount - 1);
+          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
+        } else {
+          btn.classList.add('wrong');
+          triggerWrongAttempt('ПЛИТКА ' + lbl);
+        }
+      });
+      tilesGrid.appendChild(btn);
+    });
+
+    codeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = codeInput.value.trim();
+      codeInput.value = '';
+      if (!val) {
+        triggerWrongAttempt('ENTER');
+        return;
+      }
+      if (val === '9941-X9') {
+        wrongCount = 0;
+        mode = 'death';
+        shakePower = 0;
+        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
+        statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
+        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
+      } else {
+        triggerWrongAttempt('КОД "' + val + '"');
+      }
+    });
+
+    function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.floor(dist / stepPx));
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      }
+    }
+
+    function drawCharCurve(pts, stepPx, color, size) {
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0], y1 = pts[i][1];
+        const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.floor(dist / stepPx));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+        }
+      }
+    }
+
+    function drawSideEye(ex, ey, timeSec) {
+      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
+      ctx.save();
+      ctx.translate(ex, ey);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
+      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
+      ctx.stroke();
+
+      if (blink > 0.4) {
+        const px = Math.cos(timeSec * 1.7) * 5;
+        const py = Math.sin(timeSec * 1.3) * 2.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#070405';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
-    // Панель коду з підписом t.me/GrapeVzlom
-    const codeLinesEl = document.getElementById('codeLines');
-    const snippets = [
-      ['dim', '// channel: t.me/GrapeVzlom'],
-      ['normal', 'const target = { status: "observed", lock: false };'],
-      ['accent', 'alert("вас заметили");'],
-      ['normal', 'renderScytheLayer({ style: "glyph-matrix", detail: "high" });'],
-      ['dim', 'if (user.wantsExit()) allowImmediateClose();'],
-      ['normal', 'streamTelemetry("t.me/GrapeVzlom", frameCount);']
-    ];
-    let tick = 0;
+    function drawDeathScene(timeSec) {
+      const cx = w * 0.5;
+      const cy = h * 0.34;
 
-    function updateCodePanel() {
-      tick++;
-      const rotated = [];
-      for (let i = 0; i < 4; i++) {
-        const item = snippets[(tick + i) % snippets.length];
-        const hex = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
-        if (item[0] === 'accent') {
-          rotated.push('<span class="accent">&gt; [0x' + hex + '] ' + item[1] + '</span>');
-        } else if (item[0] === 'dim') {
-          rotated.push('<span class="dim">&gt; ' + item[1] + '</span>');
-        } else {
-          rotated.push('&gt; ' + item[1]);
+      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
+
+      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
+
+      drawCharCurve([
+        [cx + 62, cy - 86],
+        [cx + 36, cy - 106],
+        [cx - 2,  cy - 110],
+        [cx - 48, cy - 92],
+        [cx - 90, cy - 56]
+      ], 8, '#ffffff', 13);
+
+      const rows = 15;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= rows; i++) {
+        const t = i / rows;
+        const y = (cy - 52) + t * 130;
+        const halfW = 15 + Math.pow(t, 0.72) * 35;
+        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
+          const normX = halfW > 0 ? x / halfW : 0;
+          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
+          ctx.fillText(randChar(), cx + x, y);
         }
       }
-      codeLinesEl.innerHTML = rotated.join('<br>');
-    }
-    updateCodePanel();
-    setInterval(updateCodePanel, 950);
 
-    const startTime = performance.now();
+      const skullY = cy - 16;
+      for (let dy = -14; dy <= 15; dy += 6.5) {
+        const u = dy / 15;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
+        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
+          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
+          ctx.fillText(randChar(), cx + dx, skullY + dy);
+        }
+      }
+
+      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
+      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
+      ctx.shadowBlur = 12;
+      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
+cd ~/spider-project
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ВАС ЗАМЕТИЛИ — t.me/GrapeVzlom</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #070405;
+      color: #f2f4f8;
+      overflow: hidden;
+      font-family: monospace;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(18, 8, 10, 0.85);
+      border: 1px solid rgba(255, 70, 70, 0.45);
+      color: #ff9e9e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link {
+      pointer-events: auto;
+      background: rgba(20, 24, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .exit-link:hover {
+      border-color: #ff5c5c;
+      color: #ffd0d0;
+    }
+
+    .tiles-box {
+      position: fixed;
+      left: 12px;
+      top: 54px;
+      background: rgba(12, 10, 14, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px;
+      z-index: 5;
+      width: 176px;
+    }
+    .tiles-title {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .tile {
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tile.wrong {
+      background: rgba(220, 38, 38, 0.45);
+      border-color: #ff5c5c;
+    }
+
+    .code-panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-height: 34vh;
+      background: rgba(8, 11, 18, 0.9);
+      border: 1px solid rgba(110, 255, 155, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7cf2a6;
+      border-bottom: 1px solid rgba(110, 255, 155, 0.18);
+      padding-bottom: 5px;
+    }
+    .code-log {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #b7f5ca;
+      overflow-y: auto;
+      max-height: 92px;
+    }
+    .code-log .err { color: #ff6b6b; }
+    .code-log .ok  { color: #6ef7a0; font-weight: 700; }
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .code-input {
+      flex: 1;
+      background: #05070c;
+      border: 1px solid rgba(110, 255, 155, 0.45);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    .code-input:focus {
+      border-color: #7cf2a6;
+    }
+    .code-btn {
+      background: rgba(110, 255, 155, 0.18);
+      border: 1px solid #7cf2a6;
+      color: #eafff0;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="hud-top">
+    <div class="badge" id="statusBadge">ПОМИЛОК: 0 / 3</div>
+    <a class="exit-link" href="about:blank">ВИЙТИ</a>
+  </div>
+
+  <div class="tiles-box">
+    <div class="tiles-title">
+      <span>ПЛИТКИ</span>
+      <span>3 хибні = павук</span>
+    </div>
+    <div class="tiles-grid" id="tilesGrid"></div>
+  </div>
+
+  <div class="code-panel">
+    <div class="code-header">
+      <span>[CONSOLE // t.me/GrapeVzlom]</span>
+      <span id="modeTag">РЕЖИМ: СМЕРТЬ</span>
+    </div>
+    <div class="code-log" id="codeLog"></div>
+    <form class="code-input-row" id="codeForm">
+      <input
+        type="text"
+        class="code-input"
+        id="codeInput"
+        placeholder="Введіть код..."
+        autocomplete="off"
+      >
+      <button type="submit" class="code-btn">ENTER</button>
+    </form>
+  </div>
+
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let w = c.width = window.innerWidth;
+    let h = c.height = window.innerHeight;
+
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&/\\';
+    function randChar() {
+      return chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    const fontSize = 14;
+    let cols = 0;
+    let drops = [];
+
+    function initRain() {
+      cols = Math.max(10, Math.floor(w / fontSize));
+      drops = [];
+      for (let i = 0; i < cols; i++) {
+        drops.push(Math.random() * -25);
+      }
+    }
+    initRain();
+
+    window.addEventListener('resize', () => {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      initRain();
+      buildCracks();
+    });
+
+    let mode = 'death';
+    let wrongCount = 0;
+    let modeTimer = 0;
+    let shakePower = 0;
+
+    const statusBadge = document.getElementById('statusBadge');
+    const modeTag = document.getElementById('modeTag');
+    const codeLog = document.getElementById('codeLog');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const tilesGrid = document.getElementById('tilesGrid');
+
+    function addLog(text, type = '') {
+      const div = document.createElement('div');
+      if (type) div.className = type;
+      div.textContent = text;
+      codeLog.appendChild(div);
+      while (codeLog.children.length > 7) {
+        codeLog.removeChild(codeLog.firstChild);
+      }
+      codeLog.scrollTop = codeLog.scrollHeight;
+    }
+
+    addLog('Booting system trace... t.me/GrapeVzlom');
+    addLog('Boot error: 0x03527737', 'err');
+    addLog('Memory section at address 0x0424* is monitored.', 'err');
+    addLog('ВАС ЗАМЕТИЛИ', 'ok');
+
+    let cracks = [];
+    function buildCracks() {
+      cracks = [];
+      const ox = w * 0.5;
+      const oy = h * 0.42;
+      const rays = 18;
+      for (let i = 0; i < rays; i++) {
+        const baseAngle = (Math.PI * 2 * i) / rays + (Math.random() - 0.5) * 0.16;
+        const pts = [{ x: ox, y: oy }];
+        let curX = ox, curY = oy, ang = baseAngle;
+        const maxLen = Math.max(w, h) * (0.35 + Math.random() * 0.35);
+        let dist = 0;
+        while (dist < maxLen) {
+          const seg = 18 + Math.random() * 24;
+          ang += (Math.random() - 0.5) * 0.35;
+          curX += Math.cos(ang) * seg;
+          curY += Math.sin(ang) * seg;
+          pts.push({ x: curX, y: curY });
+          dist += seg;
+        }
+        cracks.push(pts);
+      }
+    }
+    buildCracks();
+
+    function triggerWrongAttempt(sourceLabel) {
+      if (mode === 'spider_smash') return;
+      wrongCount++;
+      statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+      addLog('[' + sourceLabel + '] Невірний ввід (' + wrongCount + '/3)', 'err');
+
+      if (wrongCount >= 3) {
+        mode = 'spider_smash';
+        modeTimer = 0;
+        shakePower = 18;
+        modeTag.textContent = 'РЕЖИМ: ПАВУК / СКЛО';
+        addLog('3 хибні спроби! Пишний павук ламає скло...', 'err');
+      }
+    }
+
+    const tileLabels = ['7X', '09', 'OK', 'A4', '9#', 'V2', 'M1', '8Z', 'K5'];
+    tileLabels.forEach((lbl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tile';
+      btn.textContent = lbl;
+      btn.addEventListener('click', () => {
+        if (lbl === 'OK') {
+          wrongCount = Math.max(0, wrongCount - 1);
+          statusBadge.textContent = 'ПОМИЛОК: ' + wrongCount + ' / 3';
+          addLog('[ПЛИТКА OK] Перевірку пройдено.', 'ok');
+        } else {
+          btn.classList.add('wrong');
+          triggerWrongAttempt('ПЛИТКА ' + lbl);
+        }
+      });
+      tilesGrid.appendChild(btn);
+    });
+
+    codeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = codeInput.value.trim();
+      codeInput.value = '';
+      if (!val) {
+        triggerWrongAttempt('ENTER');
+        return;
+      }
+      if (val === '9941-X9') {
+        wrongCount = 0;
+        mode = 'death';
+        shakePower = 0;
+        modeTag.textContent = 'РЕЖИМ: СМЕРТЬ';
+        statusBadge.textContent = 'ПОМИЛОК: 0 / 3';
+        addLog('[КОД ПРИЙНЯТО] Доступ відкрито (t.me/GrapeVzlom).', 'ok');
+      } else {
+        triggerWrongAttempt('КОД "' + val + '"');
+      }
+    });
+
+    function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.floor(dist / stepPx));
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      }
+    }
+
+    function drawCharCurve(pts, stepPx, color, size) {
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0], y1 = pts[i][1];
+        const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.floor(dist / stepPx));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+        }
+      }
+    }
+
+    function drawSideEye(ex, ey, timeSec) {
+      const blink = Math.sin(timeSec * 2.2) > 0.96 ? 0.15 : 1;
+      ctx.save();
+      ctx.translate(ex, ey);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0);
+      ctx.quadraticCurveTo(0, -15 * blink, 24, 0);
+      ctx.quadraticCurveTo(0, 15 * blink, -24, 0);
+      ctx.stroke();
+
+      if (blink > 0.4) {
+        const px = Math.cos(timeSec * 1.7) * 5;
+        const py = Math.sin(timeSec * 1.3) * 2.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#070405';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawDeathScene(timeSec) {
+      const cx = w * 0.5;
+      const cy = h * 0.34;
+
+      drawSideEye(Math.min(w - 42, cx + 115), cy - 35, timeSec);
+
+      drawCharLine(cx + 46, cy + 82, cx + 62, cy - 86, 8.5, '#fca5a5', 12);
+
+      drawCharCurve([
+        [cx + 62, cy - 86],
+        [cx + 36, cy - 106],
+        [cx - 2,  cy - 110],
+        [cx - 48, cy - 92],
+        [cx - 90, cy - 56]
+      ], 8, '#ffffff', 13);
+
+      const rows = 15;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= rows; i++) {
+        const t = i / rows;
+        const y = (cy - 52) + t * 130;
+        const halfW = 15 + Math.pow(t, 0.72) * 35;
+        for (let x = -halfW; x <= halfW + 0.1; x += 8) {
+          const normX = halfW > 0 ? x / halfW : 0;
+          const isEdge = Math.abs(normX) > 0.84 || i === 0 || i === rows;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = isEdge ? '#ffffff' : (t < 0.35 ? '#fecaca' : '#ef4444');
+          ctx.fillText(randChar(), cx + x, y);
+        }
+      }
+
+      const skullY = cy - 16;
+      for (let dy = -14; dy <= 15; dy += 6.5) {
+        const u = dy / 15;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
+        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
+          const eyeHole = Math.hypot(Math.abs(dx) - 5.2, dy + 1) < 3.8;
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = eyeHole ? '#180608' : '#ffffff';
+          ctx.fillText(randChar(), cx + dx, skullY + dy);
+        }
+      }
+
+      const titleSize = Math.max(24, Math.min(40, Math.floor(w * 0.072)));
+      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 40, 40, 0.7)';
+      ctx.shadowBlur = 12;
+      ctx.fillText('ВАС ЗАМЕТИЛИ', cx, cy + 112);
+      ctx.shadowBlur = 0;
+    }
+
+    function drawLushSymbolSpider(timeSec) {
+      const cx = w * 0.5 + Math.cos(timeSec * 3.2) * 28;
+      const cy = h * 0.38 + Math.sin(timeSec * 2.6) * 20;
+
+      const legCount = 10;
+      for (let i = 0; i < legCount; i++) {
+        const side = i < legCount / 2 ? -1 : 1;
+        const idx = i % (legCount / 2);
+        const spread = -1.15 + idx * 0.56;
+        const swing = Math.sin(timeSec * 9 + idx * 1.1 + side) * 0.16;
+        const baseA = side < 0 ? Math.PI + spread + swing : spread + swing;
+
+        const kx = cx + Math.cos(baseA) * 78;
+        const ky = cy + Math.sin(baseA) * 78 - 22;
+        const tx = kx + Math.cos(baseA + side * 0.35) * 86;
+        const ty = ky + Math.sin(baseA + side * 0.35) * 86 + 18;
+
+        drawCharLine(cx, cy, kx, ky, 6.5, '#ffffff', 13);
+        drawCharLine(kx, ky, tx, ty, 6.5, '#fca5a5', 12);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let dy = -28; dy <= 28; dy += 5.5) {
+        const u = dy / 29;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 34;
+        for (let dx = -span; dx <= span + 0.1; dx += 5.5) {
+          ctx.font = 'bold 13px monospace';
+          ctx.fillStyle = Math.random() > 0.3 ? '#ffffff' : '#ff6b6b';
+          ctx.fillText(randChar(), cx + dx, cy + dy);
+        }
+      }
+
+      ctx.font = 'bold 16px monospace';
+      ctx.fillStyle = '#ff2424';
+      ctx.fillText(randChar(), cx - 9, cy + 16);
+      ctx.fillText(randChar(), cx + 9, cy + 16);
+    }
+
+    function drawGlassCracks() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      for (const pts of cracks) {
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+          else ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    const startTime = lastTime;
+
     function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
       const timeSec = (now - startTime) / 1000;
 
-      ctx.fillStyle = '#040507';
-      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      if (shakePower > 0.2) {
+        const sx = (Math.random() - 0.5) * shakePower;
+        const sy = (Math.random() - 0.5) * shakePower;
+        ctx.translate(sx, sy);
+        shakePower *= 0.9;
+      }
 
-      // Дощ із цифр та букв на фоні
+      ctx.fillStyle = '#140507';
+      ctx.fillRect(-20, -20, w + 40, h + 40);
+
       ctx.font = fontSize + 'px monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       for (let i = 0; i < cols; i++) {
-        ctx.fillStyle = (i % 4 === 0) ? 'rgba(110, 255, 155, 0.30)' : 'rgba(65, 175, 105, 0.15)';
+        ctx.fillStyle = (i % 3 === 0) ? 'rgba(255, 110, 110, 0.28)' : 'rgba(220, 60, 60, 0.14)';
         ctx.fillText(randChar(), i * fontSize, drops[i] * fontSize);
-        drops[i] += 0.85;
+        drops[i] += 0.9;
         if (drops[i] * fontSize > h && Math.random() > 0.96) {
           drops[i] = Math.random() * -15;
         }
       }
 
-      drawDetailedDeath(timeSec);
+      if (mode === 'death') {
+        drawDeathScene(timeSec);
+      } else if (mode === 'spider_smash') {
+        modeTimer += dt;
+        drawLushSymbolSpider(timeSec);
+        drawGlassCracks();
+        if (modeTimer >= 3.2) {
+          mode = 'aftermath';
+          modeTag.textContent = 'РЕЖИМ: ТРІЩИНИ / ВАС ЗАМЕТИЛИ';
+          addLog('Скло пошкоджено. Натисніть ВИЙТИ у верхньому кутку або закрийте вкладку.', 'err');
+        }
+      } else {
+        drawDeathScene(timeSec);
+        drawGlassCracks();
+      }
+
+      ctx.restore();
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
