@@ -3,353 +3,291 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>вас заметили</title>
+  <title>t.me/GrapeVzlom — вас заметили</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #040507; overflow: hidden; touch-action: none; font-family: monospace; }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    body {
+      background: #040507;
+      color: #d8e2dc;
+      overflow: hidden;
+      font-family: monospace;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .code-panel {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      max-height: 30vh;
+      background: rgba(8, 11, 16, 0.86);
+      border: 1px solid rgba(110, 255, 155, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7cf2a6;
+      border-bottom: 1px solid rgba(110, 255, 155, 0.16);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    .code-lines {
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #b7f5ca;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-lines .dim {
+      color: #6f8878;
+    }
+    .code-lines .accent {
+      color: #ff5c5c;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<script>
-const c = document.getElementById('c');
-const ctx = c.getContext('2d');
-let w = c.width = window.innerWidth;
-let h = c.height = window.innerHeight;
+  <canvas id="c"></canvas>
 
-const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&';
-function randChar() {
-  return chars[Math.floor(Math.random() * chars.length)];
-}
+  <div class="code-panel" aria-hidden="true">
+    <div class="code-header">
+      <span>[NODE // ACTIVE_TRACE]</span>
+      <span>t.me/GrapeVzlom</span>
+    </div>
+    <div class="code-lines" id="codeLines"></div>
+  </div>
 
-const fontSize = 14;
-let cols = 0;
-let drops = [];
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let w = c.width = window.innerWidth;
+    let h = c.height = window.innerHeight;
 
-function initRain() {
-  cols = Math.max(10, Math.floor(w / fontSize));
-  drops = [];
-  for (let i = 0; i < cols; i++) {
-    drops.push(Math.random() * -25);
-  }
-}
-initRain();
-
-window.addEventListener('resize', function() {
-  w = c.width = window.innerWidth;
-  h = c.height = window.innerHeight;
-  initRain();
-});
-
-const target = { x: w * 0.5, y: h * 0.34 };
-const spider = {
-  x: w * 0.5,
-  y: h * 0.62,
-  angle: -Math.PI * 0.5,
-  active: true,
-  escaping: false,
-  elapsed: 0,
-  walkPhase: 0
-};
-const runDuration = 5.6;
-
-const legSpecs = [
-  { side: -1, angle: -1.08, reach: 74, len1: 40, len2: 46 },
-  { side: -1, angle: -0.46, reach: 92, len1: 46, len2: 54 },
-  { side: -1, angle:  0.20, reach: 88, len1: 44, len2: 52 },
-  { side: -1, angle:  0.86, reach: 72, len1: 38, len2: 44 },
-  { side:  1, angle: -1.08, reach: 74, len1: 40, len2: 46 },
-  { side:  1, angle: -0.46, reach: 92, len1: 46, len2: 54 },
-  { side:  1, angle:  0.20, reach: 88, len1: 44, len2: 52 },
-  { side:  1, angle:  0.86, reach: 72, len1: 38, len2: 44 }
-];
-
-const legs = legSpecs.map(function(s) {
-  const a = spider.angle + s.angle;
-  const fx = spider.x + Math.cos(a) * s.reach;
-  const fy = spider.y + Math.sin(a) * s.reach;
-  return {
-    side: s.side,
-    angle: s.angle,
-    reach: s.reach,
-    len1: s.len1,
-    len2: s.len2,
-    fx: fx,
-    fy: fy,
-    sx: fx,
-    sy: fy,
-    tx: fx,
-    ty: fy,
-    step: 1
-  };
-});
-
-function setTarget(e) {
-  if (!spider.active) return;
-  const p = e.touches && e.touches[0] ? e.touches[0] : e;
-  if (!p) return;
-  target.x = p.clientX;
-  target.y = p.clientY;
-}
-
-window.addEventListener('mousemove', setTarget);
-window.addEventListener('touchstart', setTarget, { passive: true });
-window.addEventListener('touchmove', setTarget, { passive: true });
-
-function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const steps = Math.max(1, Math.floor(dist / stepPx));
-  ctx.fillStyle = color;
-  ctx.font = 'bold ' + size + 'px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-  }
-}
-
-function drawCharCurve(pts, stepPx, color, size) {
-  ctx.fillStyle = color;
-  ctx.font = 'bold ' + size + 'px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i < pts.length - 1; i++) {
-    const x1 = pts[i][0], y1 = pts[i][1];
-    const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const steps = Math.max(1, Math.floor(dist / stepPx));
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#@*%&';
+    function randChar() {
+      return chars[Math.floor(Math.random() * chars.length)];
     }
-  }
-}
 
-function drawCartoonSymbolSpider() {
-  const bounce = Math.abs(Math.sin(spider.walkPhase * 2)) * 3.5;
-  const cx = spider.x;
-  const cy = spider.y - bounce;
-  const headX = cx + Math.cos(spider.angle) * 14;
-  const headY = cy + Math.sin(spider.angle) * 14;
-  const abdX = cx - Math.cos(spider.angle) * 19;
-  const abdY = cy - Math.sin(spider.angle) * 19;
+    const fontSize = 14;
+    let cols = 0;
+    let drops = [];
 
-  for (let i = 0; i < legs.length; i++) {
-    const leg = legs[i];
-    const idealA = spider.angle + leg.angle;
-    const ix = headX + Math.cos(idealA) * leg.reach;
-    const iy = headY + Math.sin(idealA) * leg.reach;
+    function initRain() {
+      cols = Math.max(10, Math.floor(w / fontSize));
+      drops = [];
+      for (let i = 0; i < cols; i++) {
+        drops.push(Math.random() * -25);
+      }
+    }
+    initRain();
 
-    if (leg.step >= 1 && Math.hypot(ix - leg.fx, iy - leg.fy) > 28) {
-      let busy = false;
-      for (let j = 0; j < legs.length; j++) {
-        if (j !== i && (j % 2 === i % 2) && legs[j].step < 1) {
-          busy = true;
-          break;
+    window.addEventListener('resize', () => {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      initRain();
+    });
+
+    function drawCharLine(x1, y1, x2, y2, stepPx, color, size) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.floor(dist / stepPx));
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      }
+    }
+
+    function drawCharCurve(pts, stepPx, color, size) {
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0], y1 = pts[i][1];
+        const x2 = pts[i + 1][0], y2 = pts[i + 1][1];
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.floor(dist / stepPx));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          ctx.fillText(randChar(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
         }
       }
-      if (!busy) {
-        leg.sx = leg.fx;
-        leg.sy = leg.fy;
-        leg.tx = ix + Math.cos(spider.angle) * 13;
-        leg.ty = iy + Math.sin(spider.angle) * 13;
-        leg.step = 0;
+    }
+
+    const spicePhrases = [
+      'вас заметили',
+      'ПОГЛЯД ЗАФІКСОВАНО',
+      'ТИ В ПОЛІ ЗОРУ',
+      'вас заметили'
+    ];
+
+    function drawDetailedDeath(timeSec) {
+      const cx = w * 0.5;
+      const cy = h * 0.34;
+      const glitch = Math.sin(timeSec * 9) > 0.92 ? (Math.random() - 0.5) * 6 : 0;
+
+      ctx.save();
+      ctx.translate(glitch, 0);
+
+      // Древко коси з символів
+      drawCharLine(cx + 50, cy + 84, cx + 66, cy - 88, 9, '#b8c0d4', 12);
+
+      // Вигнуте лезо коси (подвійна дуга з символів)
+      drawCharCurve([
+        [cx + 66, cy - 88],
+        [cx + 40, cy - 108],
+        [cx + 2,  cy - 112],
+        [cx - 46, cy - 94],
+        [cx - 92, cy - 58]
+      ], 8.5, '#f2f6ff', 13);
+
+      drawCharCurve([
+        [cx + 62, cy - 80],
+        [cx + 36, cy - 97],
+        [cx + 0,  cy - 100],
+        [cx - 42, cy - 83],
+        [cx - 82, cy - 51]
+      ], 9.5, '#9aa4ba', 11);
+
+      // Капюшон і складки плаща з цифр та букв
+      const cloakRows = 15;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= cloakRows; i++) {
+        const t = i / cloakRows;
+        const y = (cy - 52) + t * 134;
+        const halfW = 15 + Math.pow(t, 0.72) * 36;
+        for (let x = -halfW; x <= halfW + 0.1; x += 8.5) {
+          const normX = halfW > 0 ? x / halfW : 0;
+          const isRim = Math.abs(normX) > 0.84 || i === 0 || i === cloakRows;
+          const foldWave = Math.sin(normX * Math.PI * 3 + t * 4);
+
+          if (isRim) {
+            ctx.font = 'bold 13px monospace';
+            ctx.fillStyle = '#e8edf7';
+          } else if (t < 0.34) {
+            ctx.font = 'bold 12px monospace';
+            ctx.fillStyle = foldWave > 0 ? '#a8b1c7' : '#7a8399';
+          } else {
+            ctx.font = 'bold 12px monospace';
+            ctx.fillStyle = foldWave > 0.2 ? '#8d96ad' : '#5e667a';
+          }
+          ctx.fillText(randChar(), cx + x, y);
+        }
       }
-    }
 
-    if (leg.step < 1) {
-      leg.step = Math.min(1, leg.step + 0.2);
-      const t = leg.step * leg.step * (3 - 2 * leg.step);
-      leg.fx = leg.sx + (leg.tx - leg.sx) * t;
-      leg.fy = leg.sy + (leg.ty - leg.sy) * t - Math.sin(t * Math.PI) * 14;
-    }
+      // Деталізований череп у капюшоні
+      const skullY = cy - 16;
+      for (let dy = -15; dy <= 16; dy += 6.5) {
+        const u = dy / 16;
+        const cheekFactor = dy > 3 ? 0.82 : 1;
+        const span = Math.sqrt(Math.max(0, 1 - u * u)) * 15 * cheekFactor;
+        for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
+          const leftEye = Math.hypot(dx + 5.5, dy + 1.5) < 4.1;
+          const rightEye = Math.hypot(dx - 5.5, dy + 1.5) < 4.1;
+          const nose = Math.abs(dx) < 2.2 && dy > 2.5 && dy < 7.2;
+          const teethRow = dy > 9.5 && dy < 14.5 && Math.abs(Math.sin(dx * 1.3)) > 0.35;
 
-    const bendA = idealA + leg.side * 0.62;
-    const kx = headX + Math.cos(bendA) * leg.len1;
-    const ky = headY + Math.sin(bendA) * leg.len1 - 11;
-
-    drawCharLine(headX, headY, kx, ky, 8.5, '#e2ffea', 12);
-    drawCharLine(kx, ky, leg.fx, leg.fy, 8.5, '#7cf2a6', 11);
-  }
-
-  ctx.font = 'bold 13px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let r = -5; r <= 5; r++) {
-    const u = r / 5;
-    const halfWidth = Math.sqrt(Math.max(0, 1 - u * u)) * 14;
-    for (let x = -halfWidth; x <= halfWidth + 0.1; x += 6) {
-      const localX = -u * 15;
-      const localY = x;
-      const rx = localX * Math.cos(spider.angle) - localY * Math.sin(spider.angle);
-      const ry = localX * Math.sin(spider.angle) + localY * Math.cos(spider.angle);
-      ctx.fillStyle = Math.random() > 0.35 ? '#9effbc' : '#d8ffe6';
-      ctx.fillText(randChar(), abdX + rx, abdY + ry);
-    }
-  }
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 14px monospace';
-  ctx.fillText(randChar(), headX, headY);
-
-  const perpX = -Math.sin(spider.angle) * 6;
-  const perpY = Math.cos(spider.angle) * 6;
-  const eyeX = headX + Math.cos(spider.angle) * 7;
-  const eyeY = headY + Math.sin(spider.angle) * 7;
-  ctx.font = 'bold 16px monospace';
-  ctx.fillStyle = '#ff2e2e';
-  ctx.fillText(randChar(), eyeX + perpX, eyeY + perpY);
-  ctx.fillText(randChar(), eyeX - perpX, eyeY - perpY);
-}
-
-function drawDetailedSymbolDeath() {
-  const cx = w * 0.5;
-  const cy = h * 0.38;
-
-  ctx.save();
-
-  drawCharLine(cx + 52, cy + 92, cx + 68, cy - 92, 9.5, '#b8c0d4', 12);
-  drawCharCurve([
-    [cx + 68, cy - 92],
-    [cx + 42, cy - 112],
-    [cx + 2,  cy - 116],
-    [cx - 46, cy - 98],
-    [cx - 94, cy - 62]
-  ], 8.5, '#f2f6ff', 13);
-  drawCharCurve([
-    [cx + 64, cy - 84],
-    [cx + 38, cy - 101],
-    [cx + 0,  cy - 104],
-    [cx - 42, cy - 87],
-    [cx - 84, cy - 55]
-  ], 9.5, '#9aa4ba', 11);
-
-  const cloakRows = 16;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i <= cloakRows; i++) {
-    const t = i / cloakRows;
-    const y = (cy - 56) + t * 144;
-    const halfW = 15 + Math.pow(t, 0.72) * 38;
-    for (let x = -halfW; x <= halfW + 0.1; x += 8.5) {
-      const normX = halfW > 0 ? x / halfW : 0;
-      const isHood = t < 0.34;
-      const isRim = Math.abs(normX) > 0.84 || i === 0 || i === cloakRows;
-      const foldWave = Math.sin(normX * Math.PI * 3 + t * 4);
-
-      if (isRim) {
-        ctx.font = 'bold 13px monospace';
-        ctx.fillStyle = '#e8edf7';
-      } else if (isHood) {
-        ctx.font = 'bold 12px monospace';
-        ctx.fillStyle = foldWave > 0 ? '#a8b1c7' : '#7a8399';
-      } else {
-        ctx.font = 'bold 12px monospace';
-        ctx.fillStyle = foldWave > 0.2 ? '#8d96ad' : '#5e667a';
+          if (leftEye || rightEye || nose) {
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = '#040507';
+          } else if (teethRow) {
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = '#cfd6e6';
+          } else {
+            ctx.font = 'bold 12px monospace';
+            ctx.fillStyle = '#ffffff';
+          }
+          ctx.fillText(randChar(), cx + dx, skullY + dy);
+        }
       }
-      ctx.fillText(randChar(), cx + x, y);
+
+      // Акцентний напис із "перчинкою"
+      const phraseIndex = Math.floor(timeSec / 2.2) % spicePhrases.length;
+      const phrase = spicePhrases[phraseIndex];
+      const titleSize = Math.max(24, Math.min(42, Math.floor(w * 0.075)));
+      ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 65, 65, 0.55)';
+      ctx.shadowBlur = 14;
+      ctx.fillText(phrase, cx, cy + 118);
+
+      ctx.restore();
     }
-  }
 
-  const skullY = cy - 18;
-  for (let dy = -16; dy <= 17; dy += 6.5) {
-    const u = dy / 17;
-    const cheekFactor = dy > 3 ? 0.82 : 1;
-    const span = Math.sqrt(Math.max(0, 1 - u * u)) * 15.5 * cheekFactor;
-    for (let dx = -span; dx <= span + 0.1; dx += 6.5) {
-      const leftEye = Math.hypot(dx + 5.8, dy + 1.5) < 4.3;
-      const rightEye = Math.hypot(dx - 5.8, dy + 1.5) < 4.3;
-      const nose = Math.abs(dx) < 2.3 && dy > 2.5 && dy < 7.5;
-      const teethRow = dy > 10 && dy < 15 && Math.abs(Math.sin(dx * 1.3)) > 0.35;
+    // Панель коду з підписом t.me/GrapeVzlom
+    const codeLinesEl = document.getElementById('codeLines');
+    const snippets = [
+      ['dim', '// channel: t.me/GrapeVzlom'],
+      ['normal', 'const target = { status: "observed", lock: false };'],
+      ['accent', 'alert("вас заметили");'],
+      ['normal', 'renderScytheLayer({ style: "glyph-matrix", detail: "high" });'],
+      ['dim', 'if (user.wantsExit()) allowImmediateClose();'],
+      ['normal', 'streamTelemetry("t.me/GrapeVzlom", frameCount);']
+    ];
+    let tick = 0;
 
-      if (leftEye || rightEye || nose) {
-        ctx.font = 'bold 11px monospace';
-        ctx.fillStyle = '#040507';
-      } else if (teethRow) {
-        ctx.font = 'bold 11px monospace';
-        ctx.fillStyle = '#cfd6e6';
-      } else {
-        ctx.font = 'bold 12px monospace';
-        ctx.fillStyle = '#ffffff';
+    function updateCodePanel() {
+      tick++;
+      const rotated = [];
+      for (let i = 0; i < 4; i++) {
+        const item = snippets[(tick + i) % snippets.length];
+        const hex = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+        if (item[0] === 'accent') {
+          rotated.push('<span class="accent">&gt; [0x' + hex + '] ' + item[1] + '</span>');
+        } else if (item[0] === 'dim') {
+          rotated.push('<span class="dim">&gt; ' + item[1] + '</span>');
+        } else {
+          rotated.push('&gt; ' + item[1]);
+        }
       }
-      ctx.fillText(randChar(), cx + dx, skullY + dy);
+      codeLinesEl.innerHTML = rotated.join('<br>');
     }
-  }
+    updateCodePanel();
+    setInterval(updateCodePanel, 950);
 
-  const titleSize = Math.max(28, Math.min(48, Math.floor(w * 0.085)));
-  ctx.font = '900 ' + titleSize + 'px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
-  ctx.shadowBlur = 14;
-  ctx.fillText('вас заметили', cx, cy + 136);
+    const startTime = performance.now();
+    function loop(now) {
+      const timeSec = (now - startTime) / 1000;
 
-  ctx.restore();
-}
+      ctx.fillStyle = '#040507';
+      ctx.fillRect(0, 0, w, h);
 
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-
-  ctx.fillStyle = '#040507';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.font = fontSize + 'px monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  for (let i = 0; i < cols; i++) {
-    ctx.fillStyle = (i % 4 === 0) ? 'rgba(110, 255, 155, 0.34)' : 'rgba(65, 175, 105, 0.17)';
-    ctx.fillText(randChar(), i * fontSize, drops[i] * fontSize);
-    drops[i] += 0.85;
-    if (drops[i] * fontSize > h && Math.random() > 0.96) {
-      drops[i] = Math.random() * -15;
-    }
-  }
-
-  if (spider.active) {
-    spider.elapsed += dt;
-    if (spider.elapsed >= runDuration) {
-      spider.escaping = true;
-    }
-
-    if (spider.escaping) {
-      spider.angle = Math.PI * 0.5;
-      spider.y += 16;
-      spider.walkPhase += 0.45;
-      drawCartoonSymbolSpider();
-      if (spider.y > h + 150) {
-        spider.active = false;
+      // Дощ із цифр та букв на фоні
+      ctx.font = fontSize + 'px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < cols; i++) {
+        ctx.fillStyle = (i % 4 === 0) ? 'rgba(110, 255, 155, 0.30)' : 'rgba(65, 175, 105, 0.15)';
+        ctx.fillText(randChar(), i * fontSize, drops[i] * fontSize);
+        drops[i] += 0.85;
+        if (drops[i] * fontSize > h && Math.random() > 0.96) {
+          drops[i] = Math.random() * -15;
+        }
       }
-    } else {
-      const dx = target.x - spider.x;
-      const dy = target.y - spider.y;
-      const dist = Math.hypot(dx, dy);
 
-      if (dist > 14) {
-        const desired = Math.atan2(dy, dx);
-        let diff = desired - spider.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        spider.angle += diff * 0.18;
-
-        const speed = Math.min(5.2, (dist - 12) * 0.055);
-        spider.x += Math.cos(spider.angle) * speed;
-        spider.y += Math.sin(spider.angle) * speed;
-        spider.walkPhase += speed * 0.09;
-      }
-      drawCartoonSymbolSpider();
+      drawDetailedDeath(timeSec);
+      requestAnimationFrame(loop);
     }
-  } else {
-    drawDetailedSymbolDeath();
-  }
-
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-</script>
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
