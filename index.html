@@ -54,7 +54,6 @@
       font-size: 12px;
       font-weight: 700;
     }
-
     .locker-wrap {
       position: fixed;
       left: 50%;
@@ -189,23 +188,47 @@
 
     function buildCracks() {
       cracks = [];
-      const ox = w * 0.5;
-      const oy = h * 0.36;
-      for (let i = 0; i < 24; i++) {
-        let x = ox, y = oy;
-        let a = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.2;
-        const pts = [{ x, y }];
-        let len = 0;
-        const maxLen = Math.hypot(w, h) * 0.72;
-        while (len < maxLen) {
-          const step = 16 + Math.random() * 20;
-          a += (Math.random() - 0.5) * 0.35;
-          x += Math.cos(a) * step;
-          y += Math.sin(a) * step;
-          pts.push({ x, y });
-          len += step;
+      const centers = [
+        { x: w * 0.5, y: h * 0.34, count: 14, lenScale: 0.42 },
+        { x: w * 0.26, y: h * 0.24, count: 7, lenScale: 0.22 },
+        { x: w * 0.74, y: h * 0.42, count: 7, lenScale: 0.24 }
+      ];
+      for (const cen of centers) {
+        for (let i = 0; i < cen.count; i++) {
+          let x = cen.x;
+          let y = cen.y;
+          let a = (Math.PI * 2 * i) / cen.count + (Math.random() - 0.5) * 0.28;
+          const mainPts = [{ x, y }];
+          const maxLen = Math.min(w, h) * cen.lenScale * (0.65 + Math.random() * 0.55);
+          let curLen = 0;
+          const branches = [];
+
+          while (curLen < maxLen) {
+            const seg = 12 + Math.random() * 14;
+            a += (Math.random() - 0.5) * 0.55;
+            x += Math.cos(a) * seg;
+            y += Math.sin(a) * seg;
+            mainPts.push({ x, y });
+            curLen += seg;
+
+            if (Math.random() > 0.58) {
+              const bAng = a + (Math.random() > 0.5 ? 0.65 : -0.65);
+              const bLen = 18 + Math.random() * 28;
+              branches.push([
+                { x, y },
+                {
+                  x: x + Math.cos(bAng) * (bLen * 0.55),
+                  y: y + Math.sin(bAng) * (bLen * 0.55) + (Math.random() - 0.5) * 6
+                },
+                {
+                  x: x + Math.cos(bAng) * bLen,
+                  y: y + Math.sin(bAng) * bLen
+                }
+              ]);
+            }
+          }
+          cracks.push({ mainPts, branches });
         }
-        cracks.push(pts);
       }
     }
     buildCracks();
@@ -242,12 +265,12 @@
         }
       });
 
-      for (let k = 0; k < 95; k++) {
+      for (let k = 0; k < 160; k++) {
         const ch = randLettersPool[Math.floor(Math.random() * randLettersPool.length)];
         swept.push({
           ch,
-          x: w * (0.08 + Math.random() * 0.84),
-          y: h * (0.12 + Math.random() * 0.56),
+          x: w * (0.06 + Math.random() * 0.88),
+          y: h * (0.10 + Math.random() * 0.62),
           vx: 0,
           vy: 0,
           rot: 0,
@@ -318,361 +341,18 @@
     const pool = '0123456789ABCDEF#@*%&';
     const rSym = () => pool[Math.floor(Math.random() * pool.length)];
 
+    const spiderPalette = ['#4ade80', '#22c55e', '#38bdf8', '#facc15', '#f472b6', '#ffffff'];
+    const rSpiderColor = (idx = 0) => spiderPalette[(idx + Math.floor(Math.random() * spiderPalette.length)) % spiderPalette.length];
+
     function drawGlyphLine(x1, y1, x2, y2, gap, color, size) {
       const dist = Math.hypot(x2 - x1, y2 - y1);
       const n = Math.max(1, Math.floor(dist / gap));
-      ctx.fillStyle = color;
       ctx.font = 'bold ' + size + 'px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (let i = 0; i <= n; i++) {
         const t = i / n;
-        ctx.fillText(rSym(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-      }
-    }
-
-    function drawFullRibbedSpider(sx, sy, ang, tSec) {
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(ang + Math.PI * 0.5);
-      const sc = Math.min(1.65, Math.max(1.2, w / 640));
-      ctx.scale(sc, sc);
-
-      for (const side of [-1, 1]) {
-        for (let idx = 0; idx < 4; idx++) {
-          const baseA = side * (0.38 + idx * 0.38);
-          const swing = Math.sin(tSec * 12 + idx * 1.3 + side) * 
-cd ~/spider-project
-cat << 'EOF' > index.html
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>@Donk_as — SYSTEM LOCK</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #630606;
-      color: #ffffff;
-      overflow: hidden;
-      font-family: monospace;
-      touch-action: none;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-    .top-bar {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .err-pill {
-      display: none;
-      background: rgba(18, 4, 6, 0.92);
-      border: 1px solid rgba(255, 95, 95, 0.65);
-      color: #ffc2c2;
-      padding: 6px 12px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .err-pill.visible {
-      display: inline-block;
-    }
-    .exit-btn {
-      pointer-events: auto;
-      margin-left: auto;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 6px 14px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .locker-wrap {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      width: min(96vw, 680px);
-      background: #0a24c7;
-      border: 3px solid #93c5fd;
-      box-shadow: 0 0 38px rgba(0, 0, 0, 0.92);
-      z-index: 9;
-      display: none;
-      flex-direction: column;
-    }
-    .locker-wrap.visible {
-      display: flex;
-    }
-    .locker-titlebar {
-      background: linear-gradient(90deg, #0b2d8a, #2563eb);
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #bfdbfe;
-    }
-    .locker-body {
-      padding: 16px 18px;
-      font-size: 13px;
-      line-height: 1.48;
-      color: #eef4ff;
-    }
-    .locker-sub {
-      color: #fde047;
-      font-weight: 900;
-      margin-bottom: 6px;
-      font-size: 15px;
-    }
-    .locker-contact {
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-    .locker-form {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .locker-input {
-      flex: 1;
-      background: #050d4d;
-      color: #ffffff;
-      border: 1px solid #93c5fd;
-      padding: 10px 12px;
-      font-family: monospace;
-      font-size: 14px;
-      outline: none;
-    }
-    .locker-submit {
-      background: #1d4ed8;
-      color: #ffffff;
-      border: 1px solid #bfdbfe;
-      padding: 10px 16px;
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .locker-footer {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #dbeafe;
-      margin-top: 10px;
-      font-weight: 700;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="c"></canvas>
-
-  <div class="top-bar">
-    <div class="err-pill" id="errPill">ОШИБОК: 0 / 3</div>
-    <a class="exit-btn" href="about:blank">ВЫЙТИ</a>
-  </div>
-
-  <div class="locker-wrap" id="lockerBox">
-    <div class="locker-titlebar">
-      <span>SYSTEM LOCK // @Donk_as</span>
-      <span>[X]</span>
-    </div>
-    <div class="locker-body">
-      <div class="locker-sub">У ТЕБЯ 3 ПОПЫТКИ — ВВЕДИТЕ КОД</div>
-      <div class="locker-contact">КОНТАКТ: @Donk_as</div>
-      <div>При 3 неверных попытках появится ребристый паук и разобьёт стекло.</div>
-      <form class="locker-form" id="lockerForm">
-        <input type="text" class="locker-input" id="lockerInput" placeholder="Введите код..." autocomplete="off">
-        <button type="submit" class="locker-submit">Enter [Ввод]</button>
-      </form>
-      <div class="locker-footer">
-        <span>@Donk_as</span>
-        <span id="lockerMsg">Попыток осталось: 3</span>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const c = document.getElementById('c');
-    const ctx = c.getContext('2d');
-    let w = c.width = window.innerWidth;
-    let h = c.height = window.innerHeight;
-
-    let stage = 'spider_intro';
-    let stageTime = 0;
-    let errors = 0;
-    let shake = 0;
-    let cracks = [];
-
-    let spiderX = w * 0.2;
-    let spiderY = h * 0.25;
-    let spiderAngle = 0;
-    let pointerActive = false;
-    let targetX = spiderX;
-    let targetY = spiderY;
-
-    const errPill = document.getElementById('errPill');
-    const lockerBox = document.getElementById('lockerBox');
-    const lockerForm = document.getElementById('lockerForm');
-    const lockerInput = document.getElementById('lockerInput');
-    const lockerMsg = document.getElementById('lockerMsg');
-
-    function buildCracks() {
-      cracks = [];
-      const ox = w * 0.5;
-      const oy = h * 0.36;
-      for (let i = 0; i < 24; i++) {
-        let x = ox, y = oy;
-        let a = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.2;
-        const pts = [{ x, y }];
-        let len = 0;
-        const maxLen = Math.hypot(w, h) * 0.72;
-        while (len < maxLen) {
-          const step = 16 + Math.random() * 20;
-          a += (Math.random() - 0.5) * 0.35;
-          x += Math.cos(a) * step;
-          y += Math.sin(a) * step;
-          pts.push({ x, y });
-          len += step;
-        }
-        cracks.push(pts);
-      }
-    }
-    buildCracks();
-
-    const engPhrases = [
-      'ACCESS DENIED // SYSTEM BREACHED // TRACE ACTIVE // DO NOT BLINK',
-      'MONITORING KERNEL // SIGNAL LOCKED // WATCHING EVERY MOVE // @Donk_as',
-      'MEMORY OVERRIDE // SECURITY BYPASSED // NO ESCAPE FROM THE GRID',
-      'THREE ATTEMPTS ONLY // ERROR COUNTER ARMED // GLASS FRACTURE READY'
-    ];
-    const randLettersPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*?!';
-    let swept = [];
-
-    function initSwept() {
-      swept = [];
-      engPhrases.forEach((line, rIdx) => {
-        const y0 = h * (0.14 + rIdx * 0.068);
-        const stepX = Math.min(11, Math.max(7.5, (w * 0.88) / line.length));
-        const x0 = (w - line.length * stepX) * 0.5;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === ' ') continue;
-          swept.push({
-            ch,
-            x: x0 + i * stepX,
-            y: y0,
-            vx: 0,
-            vy: 0,
-            rot: 0,
-            vr: 0,
-            hit: false,
-            isRand: false
-          });
-        }
-      });
-
-      for (let k = 0; k < 95; k++) {
-        const ch = randLettersPool[Math.floor(Math.random() * randLettersPool.length)];
-        swept.push({
-          ch,
-          x: w * (0.08 + Math.random() * 0.84),
-          y: h * (0.12 + Math.random() * 0.56),
-          vx: 0,
-          vy: 0,
-          rot: 0,
-          vr: 0,
-          hit: false,
-          isRand: true
-        });
-      }
-    }
-    initSwept();
-
-    function updatePointerPos(clientX, clientY) {
-      targetX = Math.max(40, Math.min(w - 40, clientX));
-      targetY = Math.max(40, Math.min(h - 40, clientY));
-    }
-
-    c.addEventListener('pointerdown', (e) => {
-      if (stage === 'spider_intro' || stage === 'spider_smash') {
-        pointerActive = true;
-        updatePointerPos(e.clientX, e.clientY);
-      }
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (pointerActive) {
-        updatePointerPos(e.clientX, e.clientY);
-      }
-    });
-
-    window.addEventListener('pointerup', () => { pointerActive = false; });
-    window.addEventListener('pointercancel', () => { pointerActive = false; });
-
-    window.addEventListener('resize', () => {
-      w = c.width = window.innerWidth;
-      h = c.height = window.innerHeight;
-      buildCracks();
-      initSwept();
-    });
-
-    function onWrongCode() {
-      if (stage === 'failed_screen') return;
-      errors++;
-      errPill.classList.add('visible');
-      errPill.textContent = 'ОШИБОК: ' + errors + ' / 3';
-      shake = 14;
-
-      if (errors >= 3) {
-        lockerMsg.textContent = '3 ошибки! Паук разбивает стекло!';
-        lockerBox.classList.remove('visible');
-        stage = 'spider_smash';
-        stageTime = 0;
-        spiderX = w * 0.5;
-        spiderY = h * 0.34;
-        targetX = spiderX;
-        targetY = spiderY;
-        shake = 24;
-      } else {
-        lockerMsg.textContent = 'Неверно! Осталось попыток: ' + (3 - errors);
-      }
-    }
-
-    lockerForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      lockerInput.value = '';
-      onWrongCode();
-    });
-
-    const pool = '0123456789ABCDEF#@*%&';
-    const rSym = () => pool[Math.floor(Math.random() * pool.length)];
-
-    function drawGlyphLine(x1, y1, x2, y2, gap, color, size) {
-      const dist = Math.hypot(x2 - x1, y2 - y1);
-      const n = Math.max(1, Math.floor(dist / gap));
-      ctx.fillStyle = color;
-      ctx.font = 'bold ' + size + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
+        ctx.fillStyle = typeof color === 'function' ? color(i) : color;
         ctx.fillText(rSym(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
       }
     }
@@ -695,8 +375,8 @@ cat << 'EOF' > index.html
           const j2x = j1x + Math.cos(a + side * 0.42) * 74;
           const j2y = j1y + Math.sin(a + side * 0.42) * 74 + 18;
 
-          drawGlyphLine(0, 0, j1x, j1y, 7, '#ffffff', 13);
-          drawGlyphLine(j1x, j1y, j2x, j2y, 7, '#fca5a5', 12);
+          drawGlyphLine(0, 0, j1x, j1y, 7, (i) => (i % 2 === 0 ? '#4ade80' : rSpiderColor(idx + i)), 13);
+          drawGlyphLine(j1x, j1y, j2x, j2y, 7, (i) => (i % 2 === 0 ? '#22c55e' : rSpiderColor(idx + i + 2)), 12);
         }
       }
 
@@ -713,7 +393,7 @@ cat << 'EOF' > index.html
       rearRings.forEach((ring, rIdx) => {
         for (let rx = -ring.hw; rx <= ring.hw; rx += 4.5) {
           const isRim = Math.abs(rx) > ring.hw - 2.2 || rIdx === 0;
-          ctx.fillStyle = isRim ? '#ffffff' : (rIdx % 2 === 0 ? '#ff6b6b' : '#f87171');
+          ctx.fillStyle = isRim ? '#4ade80' : rSpiderColor(rIdx + Math.round(rx));
           ctx.fillText(rSym(), rx, ring.y);
         }
       });
@@ -724,9 +404,9 @@ cat << 'EOF' > index.html
         { y: 7,  hw: 6.5 },
         { y: 13, hw: 5.5 }
       ];
-      frontRibs.forEach((rib) => {
+      frontRibs.forEach((rib, fIdx) => {
         for (let rx = -rib.hw; rx <= rib.hw; rx += 4.5) {
-          ctx.fillStyle = Math.abs(rx) > rib.hw - 2 ? '#ffffff' : '#ff5252';
+          ctx.fillStyle = Math.abs(rx) > rib.hw - 2 ? '#86efac' : rSpiderColor(fIdx + Math.round(rx));
           ctx.fillText(rSym(), rx, rib.y);
         }
       });
@@ -741,7 +421,99 @@ cat << 'EOF' > index.html
 
     function updateAndDrawSweep(sx, sy, dt) {
       ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (const item of swept) {
+        if (!item.hit && Math.hypot(item.x - sx, item.y - sy) < 125) {
+          item.hit = true;
+          const pushA = Math.atan2(item.y
+cd ~/spider-project
+cat << 'EOF' >> index.html
+
+    const pool = '0123456789ABCDEF#@*%&';
+    const rSym = () => pool[Math.floor(Math.random() * pool.length)];
+
+    const spiderPalette = ['#4ade80', '#22c55e', '#38bdf8', '#facc15', '#f472b6', '#ffffff'];
+    const rSpiderColor = (idx = 0) => spiderPalette[(idx + Math.floor(Math.random() * spiderPalette.length)) % spiderPalette.length];
+
+    function drawGlyphLine(x1, y1, x2, y2, gap, color, size) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const n = Math.max(1, Math.floor(dist / gap));
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        ctx.fillStyle = typeof color === 'function' ? color(i) : color;
+        ctx.fillText(rSym(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      }
+    }
+
+    function drawFullRibbedSpider(sx, sy, ang, tSec) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(ang + Math.PI * 0.5);
+      const sc = Math.min(1.65, Math.max(1.2, w / 640));
+      ctx.scale(sc, sc);
+
+      for (const side of [-1, 1]) {
+        for (let idx = 0; idx < 4; idx++) {
+          const baseA = side * (0.38 + idx * 0.38);
+          const swing = Math.sin(tSec * 12 + idx * 1.3 + side) * 0.24;
+          const a = baseA + swing;
+
+          const j1x = Math.cos(a) * 64;
+          const j1y = Math.sin(a) * 64 - 22;
+          const j2x = j1x + Math.cos(a + side * 0.42) * 74;
+          const j2y = j1y + Math.sin(a + side * 0.42) * 74 + 18;
+
+          drawGlyphLine(0, 0, j1x, j1y, 7, (i) => (i % 2 === 0 ? '#4ade80' : rSpiderColor(idx + i)), 13);
+          drawGlyphLine(j1x, j1y, j2x, j2y, 7, (i) => (i % 2 === 0 ? '#22c55e' : rSpiderColor(idx + i + 2)), 12);
+        }
+      }
+
       ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const rearRings = [
+        { y: -36, hw: 6.5 },
+        { y: -30, hw: 9.5 },
+        { y: -24, hw: 11.0 },
+        { y: -18, hw: 10.0 },
+        { y: -12, hw: 8.0 }
+      ];
+      rearRings.forEach((ring, rIdx) => {
+        for (let rx = -ring.hw; rx <= ring.hw; rx += 4.5) {
+          const isRim = Math.abs(rx) > ring.hw - 2.2 || rIdx === 0;
+          ctx.fillStyle = isRim ? '#4ade80' : rSpiderColor(rIdx + Math.round(rx));
+          ctx.fillText(rSym(), rx, ring.y);
+        }
+      });
+
+      const frontRibs = [
+        { y: -5, hw: 6.5 },
+        { y: 1,  hw: 7.5 },
+        { y: 7,  hw: 6.5 },
+        { y: 13, hw: 5.5 }
+      ];
+      frontRibs.forEach((rib, fIdx) => {
+        for (let rx = -rib.hw; rx <= rib.hw; rx += 4.5) {
+          ctx.fillStyle = Math.abs(rx) > rib.hw - 2 ? '#86efac' : rSpiderColor(fIdx + Math.round(rx));
+          ctx.fillText(rSym(), rx, rib.y);
+        }
+      });
+
+      ctx.fillStyle = '#ff1e1e';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(rSym(), -4, 16);
+      ctx.fillText(rSym(), 4, 16);
+
+      ctx.restore();
+    }
+
+    function updateAndDrawSweep(sx, sy, dt) {
+      ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -758,10 +530,11 @@ cat << 'EOF' > index.html
           item.x += item.vx * dt;
           item.y += item.vy * dt;
           item.rot += item.vr * dt;
-          ctx.fillStyle = item.isRand ? '#fde047' : '#fca5a5';
+          ctx.fillStyle = item.isRand ? '#4ade80' : '#38bdf8';
         } else {
-          ctx.fillStyle = item.isRand ? '#ffd1d1' : '#ffffff';
+          ctx.fillStyle = item.isRand ? '#86efac' : '#ffffff';
         }
+        ctx.font = item.isRand ? 'bold 14px monospace' : 'bold 13px monospace';
         ctx.save();
         ctx.translate(item.x, item.y);
         ctx.rotate(item.rot);
@@ -771,7 +544,6 @@ cat << 'EOF' > index.html
       ctx.restore();
     }
 
-    // Стабільна детальна Смерть із символів за референсом (без мерехтіння)
     const deathFigureLines = [
       '         ####',
       '       ########',
@@ -810,9 +582,9 @@ cat << 'EOF' > index.html
     ];
 
     function drawExactPhotoDeath() {
-      const scale = Math.min(2.35, Math.max(1.5, Math.min(w, h) / 330));
-      const cx = w * 0.40;
-      const cy = h * 0.33;
+      const scale = Math.min(1.85, Math.max(1.25, Math.min(w, h) / 420));
+      const cx = Math.min(w * 0.28, 155 * scale);
+      const cy = Math.min(h * 0.22, 115 * scale);
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -828,10 +600,8 @@ cat << 'EOF' > index.html
         ctx.fillText(rowStr, -56, startY + idx * lineH);
       });
 
-      // Древко коси з символів
       drawGlyphLine(12, 22, 66, -54, 7, '#f8fafc', 11);
 
-      // Дуга леза коси з "0" та "/" / "\"
       ctx.font = 'bold 10.5px monospace';
       ctx.fillStyle = '#ffffff';
       scytheClusters.forEach((cl) => {
@@ -844,15 +614,27 @@ cat << 'EOF' > index.html
     function drawCracks() {
       if (errors < 3 && stage !== 'spider_smash' && stage !== 'failed_screen') return;
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
-      ctx.lineWidth = 1.8;
-      for (const pts of cracks) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 1.5;
+      for (const item of cracks) {
+        const pts = item.mainPts;
         ctx.beginPath();
         for (let i = 0; i < pts.length; i++) {
           if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
           else ctx.lineTo(pts[i].x, pts[i].y);
         }
         ctx.stroke();
+
+        ctx.lineWidth = 1.1;
+        for (const br of item.branches) {
+          ctx.beginPath();
+          for (let j = 0; j < br.length; j++) {
+            if (j === 0) ctx.moveTo(br[j].x, br[j].y);
+            else ctx.lineTo(br[j].x, br[j].y);
+          }
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1.5;
       }
       ctx.restore();
     }
