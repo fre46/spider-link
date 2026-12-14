@@ -1,271 +1,238 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>@Donk_as — SYSTEM LOCK</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM LOCK // @Donk_as</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #630606; color: #ffffff; overflow: hidden; font-family: monospace; touch-action: none; }
-    canvas { display: block; width: 100vw; height: 100vh; }
-    .top-bar { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
-    .err-pill { display: none; background: rgba(18, 4, 6, 0.92); border: 1px solid rgba(255, 95, 95, 0.65); color: #ffc2c2; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: 700; }
-    .err-pill.visible { display: inline-block; }
-    .exit-btn { pointer-events: auto; margin-left: auto; background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(255, 255, 255, 0.38); color: #ffffff; text-decoration: none; padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: 700; }
-    .locker-wrap { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); width: min(96vw, 680px); background: #0a24c7; border: 3px solid #93c5fd; box-shadow: 0 0 38px rgba(0, 0, 0, 0.92); z-index: 9; display: none; flex-direction: column; }
-    .locker-wrap.visible { display: flex; }
-    .locker-titlebar { background: linear-gradient(90deg, #0b2d8a, #2563eb); padding: 8px 12px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
-    .locker-body { padding: 16px 18px; font-size: 13px; line-height: 1.48; color: #eef4ff; }
-    .locker-sub { color: #fde047; font-weight: 900; margin-bottom: 6px; font-size: 15px; }
-    .locker-contact { color: #ffffff; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
-    .locker-form { display: flex; gap: 10px; margin-top: 12px; }
-    .locker-input { flex: 1; background: #050d4d; color: #ffffff; border: 1px solid #93c5fd; padding: 10px 12px; font-family: monospace; font-size: 14px; outline: none; }
-    .locker-submit { background: #1d4ed8; color: #ffffff; border: 1px solid #bfdbfe; padding: 10px 16px; font-family: monospace; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .locker-footer { display: flex; justify-content: space-between; font-size: 12px; color: #dbeafe; margin-top: 10px; font-weight: 700; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Courier New", Courier, monospace;
+      background: #000000;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      min-height: 86vh;
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .screen.active { display: flex; }
+
+    /* 1. ВАС ЗАСЕКЛИ */
+    .spotted {
+      background: #000000;
+      justify-content: space-between;
+      padding: 28px 20px;
+    }
+    .spotted-top {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .boot-logs {
+      text-align: left;
+      font-size: clamp(13px, 2.4vw, 16px);
+      line-height: 1.4;
+      color: #f3f4f6;
+    }
+    .spotted-center {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .eye-svg {
+      width: 82px;
+      height: 44px;
+      display: block;
+    }
+    .spotted-title {
+      font-size: clamp(24px, 4.5vw, 34px);
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    /* 2. СМЕРТЬ (зліва вгорі, більша) */
+    .reaper {
+      background: #780000;
+      padding: 18px 14px;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+    .reaper-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+    .reaper-art {
+      font-family: "Courier New", Courier, monospace;
+      white-space: pre;
+      text-align: left;
+      color: #ffffff;
+      line-height: 1.04;
+      letter-spacing: 0;
+      font-size: clamp(9.5px, 2.8vw, 18px);
+      display: inline-block;
+      padding: 4px 6px;
+    }
+
+    /* 3. SYSTEM LOCK у темній фіолетовій рамці на чорному фоні */
+    .lock {
+      background: #000000;
+      padding: 20px 14px;
+      justify-content: center;
+    }
+    .dm-frame {
+      width: 100%;
+      max-width: 720px;
+      background: #09060e;
+      border: 2px solid #8b3dff;
+      box-shadow: 0 0 24px rgba(139, 61, 255, 0.35);
+      padding: 18px 16px 22px;
+      text-align: center;
+    }
+    .dm-head {
+      font-size: clamp(16px, 3.6vw, 23px);
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #e9d5ff;
+      margin-bottom: 10px;
+    }
+    .dm-sub {
+      font-size: clamp(14px, 3vw, 19px);
+      font-weight: bold;
+      color: #c084fc;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .dm-contact {
+      font-size: clamp(15px, 3.2vw, 20px);
+      font-weight: bold;
+      color: #f5d0fe;
+      margin-bottom: 14px;
+    }
+    .dm-timer {
+      background: #1b0b36;
+      border: 1px solid #a855f7;
+      color: #f3e8ff;
+      font-size: clamp(17px, 3.8vw, 24px);
+      font-weight: bold;
+      padding: 10px 12px;
+      margin: 0 auto 14px;
+      max-width: 420px;
+    }
+    .dm-stub {
+      font-size: clamp(14px, 3vw, 18px);
+      font-weight: bold;
+      color: #d8b4fe;
+      margin-bottom: 14px;
+    }
+    .dm-input-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .dm-input {
+      width: min(360px, 88vw);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: clamp(16px, 3.4vw, 21px);
+      font-weight: bold;
+      text-align: center;
+      background: #2e1065;
+      color: #ffffff;
+      border: 2px solid #a855f7;
+      outline: none;
+    }
+    .dm-btn {
+      padding: 9px 24px;
+      font-family: inherit;
+      font-size: clamp(15px, 3.2vw, 19px);
+      font-weight: bold;
+      background: #3b0764;
+      color: #f3e8ff;
+      border: 2px solid #c084fc;
+      cursor: pointer;
+    }
+    .dm-btn:active {
+      background: #581c87;
+    }
+    .dm-status {
+      margin-top: 12px;
+      font-size: clamp(13px, 2.8vw, 17px);
+      font-weight: bold;
+      color: #e9d5ff;
+      min-height: 22px;
+    }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="top-bar">
-    <div class="err-pill" id="errPill">ОШИБОК: 0 / 3</div>
-    <a class="exit-btn" href="about:blank">ВЫЙТИ</a>
-  </div>
-  <div class="locker-wrap" id="lockerBox">
-    <div class="locker-titlebar"><span>SYSTEM LOCK // @Donk_as</span><span>[X]</span></div>
-    <div class="locker-body">
-      <div class="locker-sub">У ТЕБЯ 3 ПОПЫТКИ — ВВЕДИТЕ КОД</div>
-      <div class="locker-contact">КОНТАКТ: @Donk_as</div>
-      <div>При 3 неверных попытках появится ребристый паук и разобьёт стекло.</div>
-      <form class="locker-form" id="lockerForm">
-        <input type="text" class="locker-input" id="lockerInput" placeholder="Введите код..." autocomplete="off">
-        <button type="submit" class="locker-submit">Enter [Ввод]</button>
-      </form>
-      <div class="locker-footer"><span>@Donk_as</span><span id="lockerMsg">Попыток осталось: 3</span></div>
+  <section id="s1" class="screen spotted active">
+    <div class="spotted-top">
+      <div class="boot-logs">
+        <div>Booting system...</div>
+        <div>Boot error: 0x03527737</div>
+        <div>Boot error: 0x0266712</div>
+        <div>Boot error: 0x02897593</div>
+        <div>Boot error: 0x01447812</div>
+        <div>Boot error: 0x0150974</div>
+        <div>Boot error: 0x03873700</div>
+        <div>Boot error: 0x0700882</div>
+        <div>Boot error: 0x03803618</div>
+        <div>Memory section at address 0x0424* is locked!</div>
+        <div>Service UXCryptor started.</div>
+      </div>
     </div>
-  </div>
-  <script>
-    const c = document.getElementById('c'), ctx = c.getContext('2d');
-    let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-    let stage = 'spider_intro', stageTime = 0, errors = 0, shake = 0, cracks = [];
-    let spiderX = w * 0.2, spiderY = h * 0.25, spiderAngle = 0, pointerActive = false, targetX = spiderX, targetY = spiderY;
-    const errPill = document.getElementById('errPill'), lockerBox = document.getElementById('lockerBox');
-    const lockerForm = document.getElementById('lockerForm'), lockerInput = document.getElementById('lockerInput'), lockerMsg = document.getElementById('lockerMsg');
 
-    function buildCracks() {
-      cracks = [];
-      const centers = [{ x: w * 0.5, y: h * 0.34, count: 14, lenScale: 0.42 }, { x: w * 0.26, y: h * 0.24, count: 7, lenScale: 0.22 }, { x: w * 0.74, y: h * 0.42, count: 7, lenScale: 0.24 }];
-      for (const cen of centers) {
-        for (let i = 0; i < cen.count; i++) {
-          let x = cen.x, y = cen.y, a = (Math.PI * 2 * i) / cen.count + (Math.random() - 0.5) * 0.28, curLen = 0;
-          const mainPts = [{ x, y }], maxLen = Math.min(w, h) * cen.lenScale * (0.65 + Math.random() * 0.55), branches = [];
-          while (curLen < maxLen) {
-            const seg = 12 + Math.random() * 14;
-            a += (Math.random() - 0.5) * 0.55;
-            x += Math.cos(a) * seg; y += Math.sin(a) * seg;
-            mainPts.push({ x, y }); curLen += seg;
-            if (Math.random() > 0.58) {
-              const bAng = a + (Math.random() > 0.5 ? 0.65 : -0.65), bLen = 18 + Math.random() * 28;
-              branches.push([{ x, y }, { x: x + Math.cos(bAng) * (bLen * 0.55), y: y + Math.sin(bAng) * (bLen * 0.55) + (Math.random() - 0.5) * 6 }, { x: x + Math.cos(bAng) * bLen, y: y + Math.sin(bAng) * bLen }]);
-            }
-          }
-          cracks.push({ mainPts, branches });
-        }
-      }
-    }
-    buildCracks();
+    <div class="spotted-center">
+      <svg class="eye-svg" viewBox="0 0 80 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 21 C18 5, 62 5, 76 21 C62 37, 18 37, 4 21 Z" stroke="#ffffff" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="21" r="10" stroke="#ffffff" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="21" r="4" fill="#ffffff"/>
+      </svg>
+      <div class="spotted-title">ВАС ЗАСЕКЛИ</div>
+    </div>
 
-    const engPhrases = [
-      'ACCESS DENIED // SYSTEM BREACHED // TRACE ACTIVE // DO NOT BLINK',
-      'MONITORING KERNEL // SIGNAL LOCKED // WATCHING EVERY MOVE // @Donk_as',
-      'MEMORY OVERRIDE // SECURITY BYPASSED // NO ESCAPE FROM THE GRID',
-      'THREE ATTEMPTS ONLY // ERROR COUNTER ARMED // GLASS FRACTURE READY'
-    ];
-    const randLettersPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@$%&*?!';
-    let swept = [];
+    <div></div>
+  </section>
 
-    function initSwept() {
-      swept = [];
-      engPhrases.forEach((line, rIdx) => {
-        const y0 = h * (0.14 + rIdx * 0.068), stepX = Math.min(11, Math.max(7.5, (w * 0.88) / line.length)), x0 = (w - line.length * stepX) * 0.5;
-        for (let i = 0; i < line.length; i++) {
-          if (line[i] === ' ') continue;
-          swept.push({ ch: line[i], x: x0 + i * stepX, y: y0, vx: 0, vy: 0, rot: 0, vr: 0, hit: false, isRand: false });
-        }
-      });
-      for (let k = 0; k < 280; k++) {
-        swept.push({ ch: randLettersPool[Math.floor(Math.random() * randLettersPool.length)], x: w * (0.04 + Math.random() * 0.92), y: h * (0.08 + Math.random() * 0.68), vx: 0, vy: 0, rot: 0, vr: 0, hit: false, isRand: true });
-      }
-    }
-    initSwept();
-
-    function updatePointerPos(clientX, clientY) { targetX = Math.max(40, Math.min(w - 40, clientX)); targetY = Math.max(40, Math.min(h - 40, clientY)); }
-    c.addEventListener('pointerdown', (e) => { if (stage === 'spider_intro' || stage === 'spider_smash') { pointerActive = true; updatePointerPos(e.clientX, e.clientY); } });
-    window.addEventListener('pointermove', (e) => { if (pointerActive) updatePointerPos(e.clientX, e.clientY); });
-    window.addEventListener('pointerup', () => { pointerActive = false; });
-    window.addEventListener('pointercancel', () => { pointerActive = false; });
-    window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; buildCracks(); initSwept(); });
-
-    function onWrongCode() {
-      if (stage === 'failed_screen') return;
-      errors++; errPill.classList.add('visible'); errPill.textContent = 'ОШИБОК: ' + errors + ' / 3'; shake = 14;
-      if (errors >= 3) {
-        lockerMsg.textContent = '3 ошибки! Паук разбивает стекло!'; lockerBox.classList.remove('visible');
-        stage = 'spider_smash'; stageTime = 0; spiderX = w * 0.5; spiderY = h * 0.34; targetX = spiderX; targetY = spiderY; shake = 24;
-      } else { lockerMsg.textContent = 'Неверно! Осталось попыток: ' + (3 - errors); }
-    }
-    lockerForm.addEventListener('submit', (e) => { e.preventDefault(); lockerInput.value = ''; onWrongCode(); });
-    const pool = '0123456789ABCDEF#@*%&', rSym = () => pool[Math.floor(Math.random() * pool.length)];
-    const spiderPalette = ['#4ade80', '#22c55e', '#38bdf8', '#facc15', '#f472b6', '#ffffff'];
-    const rSpiderColor = (idx = 0) => spiderPalette[(idx + Math.floor(Math.random() * spiderPalette.length)) % spiderPalette.length];
-
-    function drawGlyphLine(x1, y1, x2, y2, gap, color, size) {
-      const n = Math.max(1, Math.floor(Math.hypot(x2 - x1, y2 - y1) / gap));
-      ctx.font = 'bold ' + size + 'px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (let i = 0; i <= n; i++) { const t = i / n; ctx.fillStyle = typeof color === 'function' ? color(i) : color; ctx.fillText(rSym(), x1 + (x2 - x1) * t, y1 + (y2 - y1) * t); }
-    }
-
-    function drawFullRibbedSpider(sx, sy, ang, tSec) {
-      const scurryX = Math.sin(tSec * 23) * 3.5;
-      const scurryY = Math.cos(tSec * 19) * 2.5;
-      const twist = Math.sin(tSec * 15) * 0.14;
-      ctx.save(); ctx.translate(sx + scurryX, sy + scurryY); ctx.rotate(ang + Math.PI * 0.5 + twist);
-      const sc = Math.min(1.7, Math.max(1.22, w / 640)); ctx.scale(sc, sc);
-      for (const side of [-1, 1]) {
-        for (let idx = 0; idx < 4; idx++) {
-          const wave1 = Math.sin(tSec * 22 + idx * 1.85 + side * 0.9) * 0.42;
-          const wave2 = Math.cos(tSec * 26 + idx * 2.1 - side) * 0.36;
-          const a = side * (0.36 + idx * 0.39) + wave1;
-          const reach1 = 62 + Math.sin(tSec * 18 + idx) * 8;
-          const reach2 = 72 + Math.cos(tSec * 21 + idx * 1.4) * 10;
-          const j1x = Math.cos(a) * reach1, j1y = Math.sin(a) * reach1 - 24 + Math.sin(tSec * 16 + idx) * 6;
-          const j2x = j1x + Math.cos(a + side * 0.45 + wave2) * reach2, j2y = j1y + Math.sin(a + side * 0.45 + wave2) * reach2 + 18;
-          drawGlyphLine(0, 0, j1x, j1y, 7, (i) => (i % 2 === 0 ? '#4ade80' : rSpiderColor(idx + i)), 13);
-          drawGlyphLine(j1x, j1y, j2x, j2y, 7, (i) => (i % 2 === 0 ? '#22c55e' : rSpiderColor(idx + i + 2)), 12);
-        }
-      }
-      ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      [{ y: -36, hw: 6.5 }, { y: -30, hw: 9.5 }, { y: -24, hw: 11.0 }, { y: -18, hw: 10.0 }, { y: -12, hw: 8.0 }].forEach((ring, rIdx) => {
-        for (let rx = -ring.hw; rx <= ring.hw; rx += 4.5) { ctx.fillStyle = (Math.abs(rx) > ring.hw - 2.2 || rIdx === 0) ? '#4ade80' : rSpiderColor(rIdx + Math.round(rx)); ctx.fillText(rSym(), rx, ring.y); }
-      });
-      [{ y: -5, hw: 6.5 }, { y: 1, hw: 7.5 }, { y: 7, hw: 6.5 }, { y: 13, hw: 5.5 }].forEach((rib, fIdx) => {
-        for (let rx = -rib.hw; rx <= rib.hw; rx += 4.5) { ctx.fillStyle = Math.abs(rx) > rib.hw - 2 ? '#86efac' : rSpiderColor(fIdx + Math.round(rx)); ctx.fillText(rSym(), rx, rib.y); }
-      });
-      ctx.fillStyle = '#ff1e1e'; ctx.font = 'bold 14px monospace'; ctx.fillText(rSym(), -4, 16); ctx.fillText(rSym(), 4, 16);
-      ctx.restore();
-    }
-
-    function updateAndDrawSweep(sx, sy, dt) {
-      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const item of swept) {
-        if (!item.hit && Math.hypot(item.x - sx, item.y - sy) < 125) {
-          item.hit = true; const pushA = Math.atan2(item.y - sy, item.x - sx) + (Math.random() - 0.5) * 0.9, spd = 250 + Math.random() * 280;
-          item.vx = Math.cos(pushA) * spd; item.vy = Math.sin(pushA) * spd; item.vr = (Math.random() - 0.5) * 15;
-        }
-        if (item.hit) { item.x += item.vx * dt; item.y += item.vy * dt; item.rot += item.vr * dt; ctx.fillStyle = item.isRand ? '#4ade80' : '#38bdf8'; }
-        else { ctx.fillStyle = item.isRand ? '#86efac' : '#ffffff'; }
-        ctx.font = item.isRand ? 'bold 14px monospace' : 'bold 13px monospace';
-        ctx.save(); ctx.translate(item.x, item.y); ctx.rotate(item.rot); ctx.fillText(item.ch, 0, 0); ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    const deathArtLines = [
-      "...",
-      ";::::;",
-      ";::::; :;",
-      ";:::::' :;",
-      ";:::::; ;.",
-      ",:::::' ; OOO\\",
-      "::::::; ; OOOOO\\",
-      ";:::::; ; OOOOOOOO",
-      ",;::::::; ;' / OOOOOOO",
-      ";:::::::::`. ,,,;. / / DOOOOOO",
-      ".';:::::::::::::::::;, / / DOOOO",
-      ",::::::;::::::;;;;::::;, / / DOOO",
-      ";`::::::`'::::::;;;::::: ,#/ / DOOO",
-      ":`:::::::`;::::::;;::: ;::# / DOOO",
-      "::`:::::::`;:::::::: ;::::# / DOO",
-      "`:`:::::::`;:::::: ;::::::#/ DOO",
-      ":::`:::::::`;; ;:::::::::## OO",
-      "::::`:::::::`;::::::::;:::# OO",
-      "`:::::`::::::::::::;'`:;::# O",
-      "`:::::`::::::::;' / / `:#",
-      "::::::`:::::;' / / `#"
-    ];
-
-    function drawExactPhotoDeath() {
-      const scale = Math.min(2.6, Math.max(1.55, Math.min(w, h) / 310));
-      const cx = Math.min(w * 0.24, 95 * scale);
-      const cy = Math.min(h * 0.20, 82 * scale);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
-      ctx.font = "bold 9.5px monospace";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-      const lh = 7.2;
-      const startY = -(deathArtLines.length * lh) * 0.5;
-      deathArtLines.forEach((line, idx) => {
-        ctx.fillText(line, -45, startY + idx * lh);
-      });
-      ctx.restore();
-    }
-
-    function drawCracks() {
-      if (errors < 3 && stage !== 'spider_smash' && stage !== 'failed_screen') return;
-      ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-      for (const item of cracks) {
-        ctx.lineWidth = 1.5; ctx.beginPath();
-        item.mainPts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-        ctx.stroke(); ctx.lineWidth = 1.1;
-        for (const br of item.branches) { ctx.beginPath(); br.forEach((p, j) => { if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); ctx.stroke(); }
-      }
-      ctx.restore();
-    }
-
-    function drawHalfScreenFailureText() {
-      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const l1 = Math.max(28, Math.min(72, Math.floor(w * 0.085))), l2 = Math.max(24, Math.min(60, Math.floor(w * 0.072)));
-      ctx.font = '900 ' + l1 + 'px system-ui, -apple-system, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0, 0, 0, 0.9)'; ctx.shadowBlur = 14;
-      ctx.fillText('ВИ НЕ ЗМОГЛИ ПРОЙТИ ИСПЕТ', w * 0.5, h * 0.34);
-      ctx.font = '900 ' + l2 + 'px system-ui, -apple-system, sans-serif'; ctx.fillStyle = '#fde047';
-      ctx.fillText('НАПИШІТЬ СЮДИ @Donk_as', w * 0.5, h * 0.47);
-      ctx.restore();
-    }
-
-    let last = performance.now(); const t0 = last;
-    function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; const tSec = (now - t0) / 1000; stageTime += dt;
-      ctx.save();
-      if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.9; }
-      ctx.fillStyle = '#630606'; ctx.fillRect(-20, -20, w + 40, h + 40);
-
-      if (stage === 'spider_intro') {
-        errPill.classList.remove('visible'); lockerBox.classList.remove('visible');
-        const p = Math.min(1, stageTime / 6.5);
-        if (!pointerActive) { targetX = w * 0.12 + p * (w * 0.76); targetY = h * 0.25 + Math.sin(p * Math.PI * 3) * 55; }
-        const dx = targetX - spiderX, dy = targetY - spiderY;
-        spiderX += dx * Math.min(1, dt * 11); spiderY += dy * Math.min(1, dt * 11);
-        if (Math.hypot(dx, dy) > 1.5) spiderAngle = Math.atan2(dy, dx);
-        updateAndDrawSweep(spiderX, spiderY, dt); drawFullRibbedSpider(spiderX, spiderY, spiderAngle, tSec);
-        if (stageTime >= 6.5) { pointerActive = false; stage = 'death_stage'; stageTime = 0; errPill.classList.add('visible'); lockerBox.classList.add('visible'); }
-      } else if (stage === 'death_stage') {
-        errPill.classList.add('visible'); lockerBox.classList.add('visible'); drawExactPhotoDeath();
-      } else if (stage === 'spider_smash') {
-        errPill.classList.add('visible'); lockerBox.classList.remove('visible');
-        if (!pointerActive) { targetX = w * 0.5 + Math.cos(tSec * 4) * 32; targetY = h * 0.34 + Math.sin(tSec * 3.5) * 24; }
-        const dx = targetX - spiderX, dy = targetY - spiderY;
-        spiderX += dx * Math.min(1, dt * 11); spiderY += dy * Math.min(1, dt * 11);
-        if (Math.hypot(dx, dy) > 1.5) spiderAngle = Math.atan2(dy, dx);
-        updateAndDrawSweep(spiderX, spiderY, dt); drawFullRibbedSpider(spiderX, spiderY, spiderAngle, tSec); drawCracks();
-        if (stageTime >= 2.8) { pointerActive = false; stage = 'failed_screen'; stageTime = 0; }
-      } else if (stage === 'failed_screen') {
-        errPill.classList.add('visible'); lockerBox.classList.remove('visible'); drawCracks(); drawHalfScreenFailureText();
-      }
-      ctx.restore(); requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
+  <section id="s2" class="screen reaper">
+    <div class="reaper-wrap">
+      <pre class="reaper-art">                ...
+               ;::::;
+             ;::::; :;
+           ;:::::'   :;
+          ;:::::;     ;.
+         ,:::::'       ;           OOO\
+         ::::::;       ;          OOOOO\
+         ;:::::;       ;         OOOOOOOO
+        ,;::::::;     ;'         / OOOOOOO
+      ;:::::::::. ,,,;.         /  / DOOOOOO
+    .';:::::::::::::::::;,     /  /     DOOOO
+   ,::::::;::::::;;;;::::;,   /  /        DOOO
+  ;`::::::`'::::::;;;::::: ,#/  /          DOOO
+  :`:::::::`;::::::;;::: ;::#  /            DOOO
+  ::`:::::::`;:::::::: ;::::# /              DOO
+  `:`:::::::`;:::::: ;::::::#/               DOO
+   :::`:::::::`;; ;:::::::::##                OO
+   ::::`:::::::`;::::::::;:::#                OO
+   `:::::`::::::::::::;'`:;::#                O
+    `:::::`::::::::;' /  / `:#
+     ::::::`:::::;'  /  /   `#</pre>
+    </div>
+  </section>
