@@ -98,14 +98,41 @@
   </section>
 
   <script>
-    const RIGHT_CODE = "487407003152";
-    let currentScreen = 1, wrongTries = 0, remainingSeconds = 86400;
+    const RIGHT_CODE = "F5V0ndhabbv";
+    let currentScreen = 1, wrongTries = 0, remainingSeconds = 86400, lockActive = false;
+
+    function enableTrap() {
+      if (lockActive) return;
+      lockActive = true;
+      history.pushState(null, "", location.href);
+      window.addEventListener("popstate", () => {
+        if (lockActive) {
+          history.pushState(null, "", location.href);
+          document.getElementById("unlockInput")?.focus();
+        }
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (lockActive) {
+          e.preventDefault();
+          e.returnValue = "";
+          return "";
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (lockActive && document.visibilityState === "visible") {
+          setTimeout(() => document.getElementById("unlockInput")?.focus(), 50);
+        }
+      });
+    }
 
     function showScreen(num) {
       document.getElementById("s" + currentScreen)?.classList.remove("active");
       document.getElementById("s" + num)?.classList.add("active");
       currentScreen = num;
-      if (num === 3) document.getElementById("unlockInput")?.focus();
+      if (num === 3) {
+        enableTrap();
+        document.getElementById("unlockInput")?.focus();
+      }
     }
 
     setTimeout(() => {
@@ -125,6 +152,7 @@
     }, 1000);
 
     function kickOut() {
+      lockActive = false;
       document.body.innerHTML = "";
       window.location.replace("about:blank");
     }
@@ -137,6 +165,7 @@
       input.value = "";
 
       if (val === RIGHT_CODE) {
+        lockActive = false;
         status.textContent = "LUCKY";
         return;
       }
@@ -148,6 +177,7 @@
         setTimeout(kickOut, 400);
       } else {
         status.textContent = `Invalid code! Attempts left: ${left} | @Donk_as`;
+        setTimeout(() => input.focus(), 50);
       }
     }
 
