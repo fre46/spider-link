@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYSTEM LOCK // @Donk_as</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; font-family: "Courier New", Courier, monospace; background: #000; color: #fff; display: flex; justify-content: center; align-items: center; padding: 14px; }
-    .screen { display: none; width: 100%; max-width: 960px; min-height: 86vh; flex-direction: column; align-items: center; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body { min-height: 100vh; font-family: "Courier New", Courier, monospace; background: #000; color: #fff; display: flex; justify-content: center; align-items: center; padding: 14px; overflow: hidden; }
+    .screen { display: none; width: 100%; max-width: 1100px; min-height: 90vh; flex-direction: column; align-items: center; text-align: center; }
     .screen.active { display: flex; }
     .spotted { background: #000; justify-content: space-between; padding: 28px 20px; }
     .spotted-top { width: 100%; display: flex; justify-content: flex-start; }
@@ -15,9 +15,9 @@
     .spotted-center { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .eye-svg { width: 82px; height: 44px; }
     .spotted-title { font-size: clamp(24px, 4.5vw, 34px); letter-spacing: 2px; font-weight: bold; }
-    .reaper { background: #780000; padding: 18px 14px; justify-content: flex-start; align-items: flex-start; }
-    .reaper-wrap { width: 100%; display: flex; justify-content: flex-start; overflow-x: auto; }
-    .reaper-art { white-space: pre; text-align: left; color: #fff; line-height: 1.04; font-size: clamp(9.5px, 2.8vw, 18px); padding: 4px 6px; }
+    .reaper { background: #780000; padding: 14px 12px; justify-content: center; align-items: center; min-height: 94vh; }
+    .reaper-wrap { width: 100%; display: flex; justify-content: center; align-items: center; overflow: auto; }
+    .reaper-art { white-space: pre; text-align: left; color: #fff; line-height: 1.02; font-size: clamp(14px, 4.4vw, 28px); font-weight: bold; padding: 6px 8px; }
     .lock { background: #000; padding: 20px 14px; justify-content: center; }
     .dm-frame { width: 100%; max-width: 720px; background: #09060e; border: 2px solid #8b3dff; box-shadow: 0 0 24px rgba(139, 61, 255, 0.35); padding: 18px 16px 22px; }
     .dm-head { font-size: clamp(16px, 3.6vw, 23px); font-weight: bold; color: #e9d5ff; margin-bottom: 10px; }
@@ -25,7 +25,7 @@
     .dm-contact { font-size: clamp(15px, 3.2vw, 20px); font-weight: bold; color: #f5d0fe; margin-bottom: 14px; }
     .dm-timer { background: #1b0b36; border: 1px solid #a855f7; color: #f3e8ff; font-size: clamp(17px, 3.8vw, 24px); font-weight: bold; padding: 10px 12px; margin: 0 auto 14px; max-width: 420px; }
     .dm-stub { font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #d8b4fe; margin-bottom: 14px; }
-    .dm-input { width: min(360px, 88vw); padding: 10px 12px; font-family: inherit; font-size: clamp(16px, 3.4vw, 21px); font-weight: bold; text-align: center; background: #2e1065; color: #fff; border: 2px solid #a855f7; outline: none; margin-bottom: 14px; }
+    .dm-input { width: min(360px, 88vw); padding: 10px 12px; font-family: inherit; font-size: clamp(16px, 3.4vw, 21px); font-weight: bold; text-align: center; background: #2e1065; color: #fff; border: 2px solid #a855f7; outline: none; margin-bottom: 14px; user-select: text; -webkit-user-select: text; }
     .dm-btn { padding: 9px 24px; font-family: inherit; font-size: clamp(15px, 3.2vw, 19px); font-weight: bold; background: #3b0764; color: #f3e8ff; border: 2px solid #c084fc; cursor: pointer; }
     .dm-status { margin-top: 12px; font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #e9d5ff; min-height: 22px; }
   </style>
@@ -38,8 +38,7 @@
         <div>Boot error: 0x03527737</div>
         <div>Boot error: 0x0266712</div>
         <div>Boot error: 0x02897593</div>
-        <div>Boot error: 0x01447812</div>
-        <div>Boot error
+        <div>Boot error: 0x014478
 cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
 <!DOCTYPE html>
 <html lang="en">
@@ -48,9 +47,9 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYSTEM LOCK // @Donk_as</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; font-family: "Courier New", Courier, monospace; background: #000; color: #fff; display: flex; justify-content: center; align-items: center; padding: 14px; }
-    .screen { display: none; width: 100%; max-width: 960px; min-height: 86vh; flex-direction: column; align-items: center; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body { min-height: 100vh; font-family: "Courier New", Courier, monospace; background: #000; color: #fff; display: flex; justify-content: center; align-items: center; padding: 14px; overflow: hidden; }
+    .screen { display: none; width: 100%; max-width: 1100px; min-height: 90vh; flex-direction: column; align-items: center; text-align: center; }
     .screen.active { display: flex; }
     .spotted { background: #000; justify-content: space-between; padding: 28px 20px; }
     .spotted-top { width: 100%; display: flex; justify-content: flex-start; }
@@ -58,9 +57,9 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
     .spotted-center { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .eye-svg { width: 82px; height: 44px; }
     .spotted-title { font-size: clamp(24px, 4.5vw, 34px); letter-spacing: 2px; font-weight: bold; }
-    .reaper { background: #780000; padding: 18px 14px; justify-content: flex-start; align-items: flex-start; }
-    .reaper-wrap { width: 100%; display: flex; justify-content: flex-start; overflow-x: auto; }
-    .reaper-art { white-space: pre; text-align: left; color: #fff; line-height: 1.04; font-size: clamp(9.5px, 2.8vw, 18px); padding: 4px 6px; }
+    .reaper { background: #780000; padding: 14px 12px; justify-content: center; align-items: center; min-height: 94vh; }
+    .reaper-wrap { width: 100%; display: flex; justify-content: center; align-items: center; overflow: auto; }
+    .reaper-art { white-space: pre; text-align: left; color: #fff; line-height: 1.02; font-size: clamp(14px, 4.4vw, 28px); font-weight: bold; padding: 6px 8px; }
     .lock { background: #000; padding: 20px 14px; justify-content: center; }
     .dm-frame { width: 100%; max-width: 720px; background: #09060e; border: 2px solid #8b3dff; box-shadow: 0 0 24px rgba(139, 61, 255, 0.35); padding: 18px 16px 22px; }
     .dm-head { font-size: clamp(16px, 3.6vw, 23px); font-weight: bold; color: #e9d5ff; margin-bottom: 10px; }
@@ -68,7 +67,7 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
     .dm-contact { font-size: clamp(15px, 3.2vw, 20px); font-weight: bold; color: #f5d0fe; margin-bottom: 14px; }
     .dm-timer { background: #1b0b36; border: 1px solid #a855f7; color: #f3e8ff; font-size: clamp(17px, 3.8vw, 24px); font-weight: bold; padding: 10px 12px; margin: 0 auto 14px; max-width: 420px; }
     .dm-stub { font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #d8b4fe; margin-bottom: 14px; }
-    .dm-input { width: min(360px, 88vw); padding: 10px 12px; font-family: inherit; font-size: clamp(16px, 3.4vw, 21px); font-weight: bold; text-align: center; background: #2e1065; color: #fff; border: 2px solid #a855f7; outline: none; margin-bottom: 14px; }
+    .dm-input { width: min(360px, 88vw); padding: 10px 12px; font-family: inherit; font-size: clamp(16px, 3.4vw, 21px); font-weight: bold; text-align: center; background: #2e1065; color: #fff; border: 2px solid #a855f7; outline: none; margin-bottom: 14px; user-select: text; -webkit-user-select: text; }
     .dm-btn { padding: 9px 24px; font-family: inherit; font-size: clamp(15px, 3.2vw, 19px); font-weight: bold; background: #3b0764; color: #f3e8ff; border: 2px solid #c084fc; cursor: pointer; }
     .dm-status { margin-top: 12px; font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #e9d5ff; min-height: 22px; }
   </style>
@@ -134,7 +133,7 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
       <div class="dm-contact">USER: @Donk_as</div>
       <div id="countdown24h" class="dm-timer">24:00:00</div>
       <div class="dm-stub">карта: 487407003152</div>
-      <div><input id="unlockInput" class="dm-input" type="text" placeholder="Enter code..." /></div>
+      <div><input id="unlockInput" class="dm-input" type="text" placeholder="Enter code..." autocomplete="off" /></div>
       <button id="unlockBtn" class="dm-btn" type="button">Unlock</button>
       <div id="lockStatus" class="dm-status">Attempts left: 3 | @Donk_as</div>
     </div>
@@ -142,25 +141,42 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
 
   <script>
     const RIGHT_CODE = "F5V0ndhabbv";
-    const TT_RICKROLL_URL = "https://www.tiktok.com/search?q=rickroll";
     let currentScreen = 1, wrongTries = 0, remainingSeconds = 86400, lockActive = false;
 
-    function forceFullscreen() {
+    function pushHistoryBurst(count = 10) {
+      for (let i = 0; i < count; i++) {
+        history.pushState({ trap: true, i }, "", location.href);
+      }
+    }
+
+    function keepFullscreen() {
       if (lockActive && !document.fullscreenElement && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     }
 
-    function enableTrap() {
+    function keepFocus() {
+      if (lockActive && currentScreen === 3) {
+        const inp = document.getElementById("unlockInput");
+        if (inp && document.activeElement !== inp) {
+          inp.focus();
+        }
+      }
+    }
+
+    function enableUltraStickyTrap() {
       if (lockActive) return;
       lockActive = true;
-      history.pushState(null, "", location.href);
+      pushHistoryBurst(12);
+
       window.addEventListener("popstate", () => {
         if (lockActive) {
-          history.pushState(null, "", location.href);
-          document.getElementById("unlockInput")?.focus();
+          pushHistoryBurst(5);
+          keepFocus();
+          keepFullscreen();
         }
       });
+
       window.addEventListener("beforeunload", (e) => {
         if (lockActive) {
           e.preventDefault();
@@ -168,15 +184,37 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
           return "";
         }
       });
+
+      document.addEventListener("contextmenu", (e) => {
+        if (lockActive) e.preventDefault();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!lockActive) return;
+        const inp = document.getElementById("unlockInput");
+        const btn = document.getElementById("unlockBtn");
+        if (e.target !== inp && e.target !== btn) {
+          e.preventDefault();
+        }
+        keepFullscreen();
+        keepFocus();
+      });
+
       document.addEventListener("visibilitychange", () => {
         if (lockActive && document.visibilityState === "visible") {
           setTimeout(() => {
-            document.getElementById("unlockInput")?.focus();
-            forceFullscreen();
-          }, 50);
+            keepFullscreen();
+            keepFocus();
+          }, 30);
         }
       });
-      document.addEventListener("click", forceFullscreen, { once: true });
+
+      setInterval(() => {
+        if (lockActive) {
+          keepFocus();
+          keepFullscreen();
+        }
+      }, 250);
     }
 
     function showScreen(num) {
@@ -184,9 +222,9 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
       document.getElementById("s" + num)?.classList.add("active");
       currentScreen = num;
       if (num === 3) {
-        enableTrap();
-        forceFullscreen();
-        document.getElementById("unlockInput")?.focus();
+        enableUltraStickyTrap();
+        keepFullscreen();
+        keepFocus();
       }
     }
 
@@ -206,9 +244,15 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
       if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
     }, 1000);
 
-    function rickrollTT() {
+    function kickOut() {
       lockActive = false;
-      window.location.href = TT_RICKROLL_URL;
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (_) {}
+      document.body.innerHTML = "";
+      window.location.replace("about:blank");
     }
 
     function submitLockCode() {
@@ -225,8 +269,14 @@ cd ~/spider-project && git rebase --abort 2>/dev/null; cat << 'EOF' > index.html
       }
 
       wrongTries += 1;
-      status.textContent = "WRONG -> TIKTOK...";
-      setTimeout(rickrollTT, 500);
+      const left = 3 - wrongTries;
+      if (wrongTries >= 3) {
+        status.textContent = "3/3 wrong attempts...";
+        setTimeout(kickOut, 250);
+      } else {
+        status.textContent = `Invalid code! Attempts left: ${left} | @Donk_as`;
+        setTimeout(keepFocus, 30);
+      }
     }
 
     document.getElementById("unlockBtn")?.addEventListener("click", submitLockCode);
