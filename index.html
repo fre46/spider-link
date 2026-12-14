@@ -101,6 +101,12 @@
     const RIGHT_CODE = "F5V0ndhabbv";
     let currentScreen = 1, wrongTries = 0, remainingSeconds = 86400, lockActive = false;
 
+    function forceFullscreen() {
+      if (lockActive && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
     function enableTrap() {
       if (lockActive) return;
       lockActive = true;
@@ -120,9 +126,13 @@
       });
       document.addEventListener("visibilitychange", () => {
         if (lockActive && document.visibilityState === "visible") {
-          setTimeout(() => document.getElementById("unlockInput")?.focus(), 50);
+          setTimeout(() => {
+            document.getElementById("unlockInput")?.focus();
+            forceFullscreen();
+          }, 50);
         }
       });
+      document.addEventListener("click", forceFullscreen, { once: true });
     }
 
     function showScreen(num) {
@@ -131,6 +141,7 @@
       currentScreen = num;
       if (num === 3) {
         enableTrap();
+        forceFullscreen();
         document.getElementById("unlockInput")?.focus();
       }
     }
