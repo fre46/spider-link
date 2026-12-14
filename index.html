@@ -27,7 +27,7 @@
     .dm-stub { font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #d8b4fe; margin-bottom: 14px; }
     .dm-input { width: min(360px, 88vw); padding: 10px 12px; font-family: inherit; font-size: clamp(16px, 3.4vw, 21px); font-weight: bold; text-align: center; background: #2e1065; color: #fff; border: 2px solid #a855f7; outline: none; margin-bottom: 14px; }
     .dm-btn { padding: 9px 24px; font-family: inherit; font-size: clamp(15px, 3.2vw, 19px); font-weight: bold; background: #3b0764; color: #f3e8ff; border: 2px solid #c084fc; cursor: pointer; }
-    .dm-status { margin-top: 12px; font-size: clamp(13px, 2.8vw, 17px); font-weight: bold; color: #e9d5ff; min-height: 22px; }
+    .dm-status { margin-top: 12px; font-size: clamp(14px, 3vw, 18px); font-weight: bold; color: #e9d5ff; min-height: 22px; }
   </style>
 </head>
 <body>
@@ -90,27 +90,31 @@
       <div class="dm-sub">SYSTEM LOCKED — CONTACT: @Donk_as</div>
       <div class="dm-contact">USER: @Donk_as</div>
       <div id="countdown24h" class="dm-timer">24:00:00</div>
-      <div class="dm-stub">CODE: 4874070031522749</div>
+      <div class="dm-stub">карта: 487407003152</div>
       <div><input id="unlockInput" class="dm-input" type="text" placeholder="Enter code..." /></div>
-      <button class="dm-btn" onclick="submitLockCode()">Unlock</button>
+      <button id="unlockBtn" class="dm-btn" type="button">Unlock</button>
       <div id="lockStatus" class="dm-status">Attempts left: 3 | @Donk_as</div>
     </div>
   </section>
 
   <script>
-    let currentScreen = 1, tries = 3, remainingSeconds = 86400;
+    const RIGHT_CODE = "487407003152";
+    let currentScreen = 1, wrongTries = 0, remainingSeconds = 86400;
+
     function showScreen(num) {
       document.getElementById("s" + currentScreen)?.classList.remove("active");
       document.getElementById("s" + num)?.classList.add("active");
       currentScreen = num;
       if (num === 3) document.getElementById("unlockInput")?.focus();
     }
+
     setTimeout(() => {
       if (currentScreen === 1) {
         showScreen(2);
         setTimeout(() => { if (currentScreen === 2) showScreen(3); }, 3500);
       }
     }, 3500);
+
     const timerEl = document.getElementById("countdown24h");
     setInterval(() => {
       if (remainingSeconds > 0) remainingSeconds--;
@@ -119,15 +123,37 @@
       const s = String(remainingSeconds % 60).padStart(2, "0");
       if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
     }, 1000);
-    function submitLockCode() {
-      const input = document.getElementById("unlockInput"), status = document.getElementById("lockStatus");
-      if (input) input.value = "";
-      if (!status) return;
-      tries = Math.max(0, tries - 1);
-      status.textContent = tries > 0 ? `Invalid code! Attempts left: ${tries} | @Donk_as` : "No attempts left | @Donk_as";
+
+    function kickOut() {
+      document.body.innerHTML = "";
+      window.location.replace("about:blank");
     }
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && currentScreen === 3) submitLockCode();
+
+    function submitLockCode() {
+      const input = document.getElementById("unlockInput");
+      const status = document.getElementById("lockStatus");
+      if (!input || !status) return;
+      const val = input.value.trim();
+      input.value = "";
+
+      if (val === RIGHT_CODE) {
+        status.textContent = "LUCKY";
+        return;
+      }
+
+      wrongTries += 1;
+      const left = 3 - wrongTries;
+      if (wrongTries >= 3) {
+        status.textContent = "3/3 wrong attempts...";
+        setTimeout(kickOut, 400);
+      } else {
+        status.textContent = `Invalid code! Attempts left: ${left} | @Donk_as`;
+      }
+    }
+
+    document.getElementById("unlockBtn")?.addEventListener("click", submitLockCode);
+    document.getElementById("unlockInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitLockCode();
     });
   </script>
 </body>
