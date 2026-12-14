@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
   <title>SYSTEM LOCK // @Donk_as</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -56,7 +58,7 @@
         <circle cx="40" cy="21" r="10" stroke="#fff" stroke-width="3"/>
         <circle cx="40" cy="21" r="4" fill="#fff"/>
       </svg>
-      <div class="spotted-title">ВАС ЗАМЕТИЛИ</div>
+      <div class="spotted-title">ВАС ЗАСЕКЛИ</div>
     </div>
     <div></div>
   </section>
@@ -110,7 +112,7 @@
     const RIGHT_CODE = "F5V0ndhabbv";
     let currentScreen = 1, wrongTries = 0, remainingSeconds = 14 * 3600, lockActive = false;
 
-    function pushHistoryBurst(count = 14) {
+    function pushHistoryBurst(count = 20) {
       for (let i = 0; i < count; i++) {
         history.pushState({ trap: true, i }, "", location.href);
       }
@@ -134,11 +136,11 @@
     function enableMaxTrap() {
       if (lockActive) return;
       lockActive = true;
-      pushHistoryBurst(14);
+      pushHistoryBurst(20);
 
       window.addEventListener("popstate", () => {
         if (lockActive) {
-          pushHistoryBurst(6);
+          pushHistoryBurst(10);
           keepFocus();
           keepFullscreen();
         }
@@ -146,11 +148,28 @@
 
       window.addEventListener("beforeunload", (e) => {
         if (lockActive) {
+          pushHistoryBurst(6);
           e.preventDefault();
           e.returnValue = "";
           return "";
         }
       });
+
+      window.addEventListener("pagehide", () => {
+        if (lockActive) pushHistoryBurst(6);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!lockActive) return;
+        const inp = document.getElementById("unlockInput");
+        if (e.key === "Escape" || e.key === "F11" || (e.altKey && (e.key === "Tab" || e.key === "F4"))) {
+          e.preventDefault();
+          keepFullscreen();
+          keepFocus();
+        } else if (document.activeElement !== inp && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+          keepFocus();
+        }
+      }, true);
 
       document.addEventListener("contextmenu", (e) => {
         if (lockActive) e.preventDefault();
@@ -169,10 +188,20 @@
 
       document.addEventListener("visibilitychange", () => {
         if (lockActive && document.visibilityState === "visible") {
+          pushHistoryBurst(6);
           setTimeout(() => {
             keepFullscreen();
             keepFocus();
-          }, 30);
+          }, 20);
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        if (lockActive) {
+          setTimeout(() => {
+            keepFullscreen();
+            keepFocus();
+          }, 20);
         }
       });
 
@@ -181,7 +210,7 @@
           keepFocus();
           keepFullscreen();
         }
-      }, 250);
+      }, 200);
     }
 
     function showScreen(num) {
