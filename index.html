@@ -2,20 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>SYSTEM LOCK</title>
   <style>
-    *{box-sizing:border-box}
+    *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+    input,button{ -webkit-user-select:text;user-select:text }
     html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:monospace;overflow:hidden}
-    .slide{display:none;width:100vw;height:100vh;padding:14px}
+    .slide{display:none;width:100vw;height:100vh;padding:10px}
     .slide.active{display:flex;flex-direction:column;justify-content:center;align-items:center}
-    #slide1{background:#050507;text-align:center}
-    .s1-wrap{width:100%;max-width:640px}
-    .boot-log{text-align:left;font-size:12px;line-height:1.4;color:#e4e4e7;margin-bottom:20px;white-space:pre-line}
-    .eye{font-size:36px;line-height:1;margin-bottom:8px}
-    .spotted{font-size:22px;font-weight:bold;letter-spacing:2px;color:#fff}
-    #slide2{background:#8f0b0b;padding:8px}
-    .ascii{margin:0;font-size:10px;line-height:1.06;color:#fff;white-space:pre;font-family:monospace;max-width:100%;overflow:auto}
+    #slide1{background:#000;text-align:center}
+    .eye-art{margin:0 auto 14px;font-size:clamp(8px,2.3vw,15px);line-height:1.05;color:#fff;white-space:pre;font-family:monospace}
+    .spotted{font-size:clamp(28px,8vw,54px);font-weight:900;letter-spacing:3px;color:#fff;text-transform:uppercase;line-height:1.1}
+    #slide2{background:#8f0b0b;padding:6px}
+    .death-art{margin:0;font-size:clamp(9px,2.45vw,16px);line-height:1.06;color:#fff;white-space:pre;font-family:monospace}
     #slide3{background:#000}
     .win{width:100%;max-width:540px;background:#06139c;border:2px solid #5c7cfa;box-shadow:0 0 18px rgba(92,124,250,.5);padding:16px}
     .top{display:flex;justify-content:space-between;border-bottom:1px solid #5c7cfa;padding-bottom:6px;margin-bottom:12px;font-size:12px}
@@ -29,27 +28,23 @@
     #msg{margin-top:10px;text-align:center;font-size:12px;color:#93c5fd;min-height:16px}
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
   <section id="slide1" class="slide active">
-    <div class="s1-wrap">
-      <div class="boot-log">Booting Windows ...
-Boot error: 0x03527737
-Boot error: 0x0266712
-Boot error: 0x02897593
-Boot error: 0x01447812
-Boot error: 0x0150974
-Boot error: 0x03873700
-Boot error: 0x0700882
-Boot error: 0x03803618
-Memory section at address 0x0424* is locked!
-Service UXCryptor started.</div>
-      <div class="eye">&#128065;</div>
-      <div class="spotted">ВАС ЗАМЕТИЛИ</div>
-    </div>
+    <pre class="eye-art">            .ed"""""""$$ee.
+        .e$"               "$e.
+      .d$"   .e$$e.     .e$$e.  "$b.
+     .d$"   d$$$$$$$b   d$$$$$$$b  "$b.
+     $$$    $$$$$$$$$   $$$$$$$$$   $$$
+     "$b.   "$$$$$$$"   "$$$$$$$"  .d$"
+      "$b.   "*$$$*"     "*$$$*"  .d$"
+        "$e.                   .e$"
+           "*ee.             .ee*"
+               '""$$$$$$$ee""'</pre>
+    <div class="spotted">ВАС ЗАМЕТИЛИ</div>
   </section>
 
   <section id="slide2" class="slide">
-    <pre class="ascii">               ;::::;
+    <pre class="death-art">               ;::::;
              ;::::; :;
            ;:::::'   :;
           ;:::::;     ;.
@@ -111,6 +106,21 @@ Service UXCryptor started.</div>
         }, LAST_SLIDE_MS);
       }, SLIDE_MS);
     }, SLIDE_MS);
+
+    // Ускладнення виходу з браузерної сторінки (історія + beforeunload + fullscreen при торканні)
+    history.pushState(null, "", location.href);
+    window.addEventListener("popstate", () => {
+      history.pushState(null, "", location.href);
+    });
+    window.addEventListener("beforeunload", (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    });
+    document.addEventListener("click", () => {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }, { passive: true });
 
     const WORKER = "https://yellow-dust-5.lbvb30571.workers.dev";
     const msg = document.getElementById("msg");
