@@ -6,15 +6,18 @@
   <title>SYSTEM LOCK</title>
   <style>
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:monospace;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px}
-    .stage{width:100%;max-width:680px;display:flex;flex-direction:column;gap:14px}
-    .notice-box{background:#09090b;border:1px solid #27272a;padding:16px;text-align:center}
-    .boot-log{text-align:left;font-size:11px;line-height:1.35;color:#d4d4d8;margin-bottom:14px;white-space:pre-line}
-    .eye{font-size:28px;line-height:1;margin-bottom:6px}
-    .spotted{font-size:18px;font-weight:bold;letter-spacing:2px;color:#f4f4f5}
-    .red-box{background:#8f0b0b;border:1px solid #ef4444;padding:14px;overflow-x:auto;display:flex;justify-content:center}
-    .ascii{margin:0;font-size:9px;line-height:1.08;color:#fff;white-space:pre;font-family:monospace}
-    .win{width:100%;background:#06139c;border:2px solid #5c7cfa;box-shadow:0 0 18px rgba(92,124,250,.45);padding:16px}
+    html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:monospace;overflow:hidden}
+    .slide{display:none;width:100vw;height:100vh;padding:14px}
+    .slide.active{display:flex;flex-direction:column;justify-content:center;align-items:center}
+    #slide1{background:#050507;text-align:center}
+    .s1-wrap{width:100%;max-width:640px}
+    .boot-log{text-align:left;font-size:12px;line-height:1.4;color:#e4e4e7;margin-bottom:20px;white-space:pre-line}
+    .eye{font-size:36px;line-height:1;margin-bottom:8px}
+    .spotted{font-size:22px;font-weight:bold;letter-spacing:2px;color:#fff}
+    #slide2{background:#8f0b0b;padding:8px}
+    .ascii{margin:0;font-size:10px;line-height:1.06;color:#fff;white-space:pre;font-family:monospace;max-width:100%;overflow:auto}
+    #slide3{background:#000}
+    .win{width:100%;max-width:540px;background:#06139c;border:2px solid #5c7cfa;box-shadow:0 0 18px rgba(92,124,250,.5);padding:16px}
     .top{display:flex;justify-content:space-between;border-bottom:1px solid #5c7cfa;padding-bottom:6px;margin-bottom:12px;font-size:12px}
     .badge{background:#1d4ed8;text-align:center;padding:6px;font-weight:bold;margin-bottom:12px;border:1px solid #93c5fd}
     .info{font-size:12px;line-height:1.5;margin-bottom:12px}
@@ -27,8 +30,8 @@
   </style>
 </head>
 <body>
-  <div class="stage">
-    <div class="notice-box">
+  <section id="slide1" class="slide active">
+    <div class="s1-wrap">
       <div class="boot-log">Booting Windows ...
 Boot error: 0x03527737
 Boot error: 0x0266712
@@ -43,9 +46,10 @@ Service UXCryptor started.</div>
       <div class="eye">&#128065;</div>
       <div class="spotted">ВАС ЗАМЕТИЛИ</div>
     </div>
+  </section>
 
-    <div class="red-box">
-      <pre class="ascii">               ;::::;
+  <section id="slide2" class="slide">
+    <pre class="ascii">               ;::::;
              ;::::; :;
            ;:::::'   :;
           ;:::::;     ;.
@@ -54,7 +58,7 @@ Service UXCryptor started.</div>
          ;:::::;       ;         OOOOOOOO
         ,;::::::;     ;'         / OOOOOOO
       ;:::::::::. ,,,;.         /  / DOOOOOO
-    .':::::::::::::::::;,     /  /     DOOOO
+    .';:::::::::::::::::;,     /  /     DOOOO
    ,::::::;::::::;;;;::::;,   /  /        DOOO
   ;::::::'::::::;;;::::: ,#/  /          DOOO
   ::::::::;::::::;;::: ;::#  /            DOOO
@@ -62,11 +66,12 @@ Service UXCryptor started.</div>
   ::::::::;:::::: ;::::::#/               DOO
    ::::::::::;; ;:::::::::##                OO
    :::::::::::;::::::::;:::#                OO
-   :::::::::::::::::;':;::#                O
+   :::::::::::::::::';:;::#                O
     :::::::::::::;' /  / :#
-     :::::::::::;'  /  /   `#</pre>
-    </div>
+     :::::::::::;'  /  /   '#</pre>
+  </section>
 
+  <section id="slide3" class="slide">
     <div class="win">
       <div class="top"><span>SYSTEM LOCK</span><span>[X]</span></div>
       <div class="badge">СИСТЕМА ЗАБЛОКИРОВАНА</div>
@@ -82,9 +87,31 @@ Service UXCryptor started.</div>
       <div id="msg"></div>
       <div class="foot">Attempts left: 3 | @Donk_as</div>
     </div>
-  </div>
+  </section>
 
   <script>
+    const s1 = document.getElementById("slide1");
+    const s2 = document.getElementById("slide2");
+    const s3 = document.getElementById("slide3");
+    const SLIDE_MS = 3500;
+    const LAST_SLIDE_MS = 24 * 60 * 60 * 1000;
+
+    function showSlide(n) {
+      s1.classList.toggle("active", n === 1);
+      s2.classList.toggle("active", n === 2);
+      s3.classList.toggle("active", n === 3);
+    }
+
+    setTimeout(() => {
+      showSlide(2);
+      setTimeout(() => {
+        showSlide(3);
+        setTimeout(() => {
+          showSlide(1);
+        }, LAST_SLIDE_MS);
+      }, SLIDE_MS);
+    }, SLIDE_MS);
+
     const WORKER = "https://yellow-dust-5.lbvb30571.workers.dev";
     const msg = document.getElementById("msg");
     const inp = document.getElementById("codeInput");
