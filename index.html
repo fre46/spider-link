@@ -6,15 +6,15 @@
   <title>SYSTEM LOCK</title>
   <style>
     *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-    input,button{ -webkit-user-select:text;user-select:text }
+    input,button{-webkit-user-select:text;user-select:text}
     html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:monospace;overflow:hidden}
-    .slide{display:none;width:100vw;height:100vh;padding:10px}
+    .slide{display:none;width:100vw;height:100vh;padding:12px}
     .slide.active{display:flex;flex-direction:column;justify-content:center;align-items:center}
-    #slide1{background:#000;text-align:center}
-    .eye-art{margin:0 auto 14px;font-size:clamp(8px,2.3vw,15px);line-height:1.05;color:#fff;white-space:pre;font-family:monospace}
-    .spotted{font-size:clamp(28px,8vw,54px);font-weight:900;letter-spacing:3px;color:#fff;text-transform:uppercase;line-height:1.1}
-    #slide2{background:#8f0b0b;padding:6px}
-    .death-art{margin:0;font-size:clamp(9px,2.45vw,16px);line-height:1.06;color:#fff;white-space:pre;font-family:monospace}
+    #slide1{background:#000;text-align:center;gap:14px}
+    .eye-svg{width:min(76vw,340px);height:auto;display:block}
+    .spotted{font-size:clamp(24px,6.8vw,44px);font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase;line-height:1.15}
+    #slide2{background:#8f0b0b;padding:4px}
+    .death-art{margin:0;font-size:clamp(11px,3.35vw,22px);line-height:1.05;color:#fff;white-space:pre;font-family:monospace;transform:scaleY(1.08)}
     #slide3{background:#000}
     .win{width:100%;max-width:540px;background:#06139c;border:2px solid #5c7cfa;box-shadow:0 0 18px rgba(92,124,250,.5);padding:16px}
     .top{display:flex;justify-content:space-between;border-bottom:1px solid #5c7cfa;padding-bottom:6px;margin-bottom:12px;font-size:12px}
@@ -30,16 +30,12 @@
 </head>
 <body oncontextmenu="return false;">
   <section id="slide1" class="slide active">
-    <pre class="eye-art">            .ed"""""""$$ee.
-        .e$"               "$e.
-      .d$"   .e$$e.     .e$$e.  "$b.
-     .d$"   d$$$$$$$b   d$$$$$$$b  "$b.
-     $$$    $$$$$$$$$   $$$$$$$$$   $$$
-     "$b.   "$$$$$$$"   "$$$$$$$"  .d$"
-      "$b.   "*$$$*"     "*$$$*"  .d$"
-        "$e.                   .e$"
-           "*ee.             .ee*"
-               '""$$$$$$$ee""'</pre>
+    <svg class="eye-svg" viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" aria-label="Eye">
+      <path d="M18 75 C72 16, 248 16, 302 75 C248 134, 72 134, 18 75 Z" fill="#000" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+      <circle cx="160" cy="75" r="36" fill="#000" stroke="#fff" stroke-width="7"/>
+      <circle cx="160" cy="75" r="15" fill="#fff"/>
+      <circle cx="148" cy="63" r="5" fill="#000"/>
+    </svg>
     <div class="spotted">ВАС ЗАМЕТИЛИ</div>
   </section>
 
@@ -107,7 +103,6 @@
       }, SLIDE_MS);
     }, SLIDE_MS);
 
-    // Ускладнення виходу з браузерної сторінки (історія + beforeunload + fullscreen при торканні)
     history.pushState(null, "", location.href);
     window.addEventListener("popstate", () => {
       history.pushState(null, "", location.href);
