@@ -15,7 +15,6 @@
     .ref1-wrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:18px}
     .ref1-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
     .boot-log{font-size:10px;line-height:1.25;color:#e5e7eb;white-space:pre;flex:1;min-width:0;overflow:hidden}
-    .mini-bar{width:130px;height:12px;background:linear-gradient(90deg,#09166e,#1d4ed8,#09166e);border:1px solid #60a5fa;margin-top:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;color:#dbeafe;letter-spacing:1px}
     .eye-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:8px;padding:8px 0}
     .ghost-tri{position:absolute;top:18px;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:30px solid rgba(255,255,255,0.14);pointer-events:none}
     .eye-svg{width:34px;height:18px;display:block;position:relative;z-index:1;margin-bottom:5px}
@@ -52,7 +51,90 @@ Boot error: 0x0700882
 Boot error: 0x03803618
 Memory section at address 0x0424* is locked!
 Service UXCryptor started.</div>
-        <div class="mini-bar">SYSTEM LOCK</div>
+      </div>
+      <div class="eye-zone">
+        <div class="ghost-tri"></div>
+        <svg class="eye-svg" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-label="Eye">
+          <path d="M6 30 C26 6, 94 6, 114 30 C94 54, 26 54, 6 30 Z" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="60" cy="30" r="15" fill="#000" stroke="#fff" stroke-width="4.5"/>
+          <circle cx="60" cy="30" r="6" fill="#fff"/>
+        </svg>
+        <div class="spotted">ВАС ЗАМЕТИЛИ</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="slide2" class="slide">
+    <pre class="death-art">               ;::::;
+             ;::::; :;
+           ;:::::'   :;
+          ;:::::;     ;.
+         ,:::::'       ;           OOO\
+         ::::::;       ;          OOOOO\
+         ;:::::;       ;         OOOOOOOO
+        ,;::::::;     ;'         / OOOOOOO
+      ;:::::::::. ,,,;.         /  / DOOOOOO
+    .';:::::::::::::::::;,     /  /     DOOOO
+   ,::::::;::::::;;;;::::;,   /  /        DOOO
+  ;::::::'::::::;;;::::: ,#/  /          DOOO
+  ::::::::;::::::;;::: ;::#  /            DOOO
+  :::::::::;:::::::: ;::::# /              DOO
+  ::::::::;:::::: ;::::::#/               DOO
+   ::::::::
+cat << 'EOF' > ~/spider-link/index.html
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>SYSTEM LOCK</title>
+  <style>
+    *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+    input,button{-webkit-user-select:text;user-select:text}
+    html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:monospace;overflow:hidden}
+    .slide{display:none;width:100vw;height:100vh;padding:12px}
+    .slide.active{display:flex;flex-direction:column;justify-content:center;align-items:center}
+
+    #slide1{background:#000;justify-content:center;align-items:center;padding:0 16px}
+    .ref1-wrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:18px}
+    .ref1-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .boot-log{font-size:10px;line-height:1.25;color:#e5e7eb;white-space:pre;flex:1;min-width:0;overflow:hidden}
+    .eye-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:8px;padding:8px 0}
+    .ghost-tri{position:absolute;top:18px;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:30px solid rgba(255,255,255,0.14);pointer-events:none}
+    .eye-svg{width:34px;height:18px;display:block;position:relative;z-index:1;margin-bottom:5px}
+    .spotted{position:relative;z-index:1;font-family:Arial,Helvetica,sans-serif;font-stretch:condensed;font-weight:700;font-size:13px;line-height:1.05;letter-spacing:0.6px;color:#fff;text-transform:uppercase}
+
+    #slide2{background:#a80808;padding:6px}
+    .death-art{margin:0;font-size:clamp(10px,2.9vw,19px);line-height:1.06;color:#fff;white-space:pre;font-family:monospace}
+
+    #slide3{background:#000}
+    .win{width:100%;max-width:540px;background:#06139c;border:2px solid #5c7cfa;box-shadow:0 0 18px rgba(92,124,250,.5);padding:16px}
+    .top{display:flex;justify-content:space-between;border-bottom:1px solid #5c7cfa;padding-bottom:6px;margin-bottom:12px;font-size:12px}
+    .badge{background:#1d4ed8;text-align:center;padding:6px;font-weight:bold;margin-bottom:12px;border:1px solid #93c5fd}
+    .info{font-size:12px;line-height:1.5;margin-bottom:12px}
+    .label{text-align:center;font-size:13px;margin-bottom:8px}
+    input{width:100%;padding:8px 10px;background:#030a54;color:#fff;border:1px solid #93c5fd;font-family:monospace;font-size:14px;text-align:center}
+    .actions{display:flex;justify-content:center;gap:10px;margin-top:12px}
+    button{padding:6px 14px;font-family:monospace;font-size:13px;cursor:pointer;background:#e5e7eb;color:#111;border:1px solid #fff}
+    .foot{text-align:center;font-size:11px;margin-top:10px;opacity:.9}
+    #msg{margin-top:10px;text-align:center;font-size:12px;color:#93c5fd;min-height:16px}
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <section id="slide1" class="slide active">
+    <div class="ref1-wrap">
+      <div class="ref1-top">
+        <div class="boot-log">Booting Windows ...
+Boot error: 0x03527737
+Boot error: 0x0266712
+Boot error: 0x02897593
+Boot error: 0x01447812
+Boot error: 0x0150974
+Boot error: 0x03873700
+Boot error: 0x0700882
+Boot error: 0x03803618
+Memory section at address 0x0424* is locked!
+Service UXCryptor started.</div>
       </div>
       <div class="eye-zone">
         <div class="ghost-tri"></div>
